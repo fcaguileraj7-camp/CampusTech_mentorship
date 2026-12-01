@@ -106,6 +106,13 @@ El frontend muestra el `message` del backend. Los códigos acordados son `400` p
 
 La interfaz de Swagger se habilitará en [Swagger UI](http://localhost:8080/swagger-ui.html) con autorización Bearer. Cada responsable documentará sus controladores y los códigos de respuesta de sus endpoints.
 
+## Convención de idioma
+
+- **Código y API en inglés.** Usa nombres en inglés para paquetes, clases, métodos, variables, comentarios del código, rutas y claves JSON. Por ejemplo, `WorkshopController`, `findAvailableSpots`, `maxCapacity` y `/api/workshops`.
+- **Swagger en inglés.** Redacta en inglés los nombres de las etiquetas y los resúmenes y descripciones de operaciones y respuestas. Por ejemplo, `Workshops`, `List workshops` y `Workshop not found`.
+- **Textos para el usuario en español.** Escribe en español los títulos, etiquetas, botones, formularios, validaciones, confirmaciones y mensajes de error que se muestran en la aplicación. También va en español el valor del campo `message` que el frontend muestra al usuario.
+- **Estados del taller según el enunciado.** Usa `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` y `CANCELADO` como valores del contrato de la API.
+
 ## Equipo y ramas propuestas
 
 | Integrante | Módulo | Rama |

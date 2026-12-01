@@ -27,3 +27,7 @@
 **Flujo de integración.** Se actualizó el README para que las ramas individuales partan de `develop` y sus Pull Requests se integren allí. El Pull Request final a `main` llevará la versión integrada y verificada. Se contrastó este flujo con la sección de control de versiones del enunciado.
 
 > lo ideal seria desde la rama develop y al final integrar a main cuando sea funcional no? siguiendo las bunas practicas de control de versiones
+
+**Convención de idioma.** Se documentó en `README.md` el uso de inglés para el código y Swagger y de español para los textos visibles al usuario. Se tradujo el comentario de `backend/src/main/resources/application-example.properties` y se revisaron los estados de taller exigidos por el enunciado.
+
+> todo lo tecnico, swagger, metodos, variables en ingles, y lo que sea para vista del usuario en español
