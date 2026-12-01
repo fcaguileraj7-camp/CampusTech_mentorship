@@ -23,3 +23,7 @@
 **Preparación del primer Pull Request.** Se vinculó el repositorio de GitHub indicado por Fabian y se preparó la base en `feat/fabian-frontend`, a partir del commit inicial de `main`. Se revisó la lista de archivos de los commits de backend, frontend y documentación.
 
 > [https://github.com/fcaguileraj7-camp/CampusTech_mentorship.git](https://github.com/fcaguileraj7-camp/CampusTech_mentorship.git) estes es el enlace
+
+**Flujo de integración.** Se actualizó el README para que las ramas individuales partan de `develop` y sus Pull Requests se integren allí. El Pull Request final a `main` llevará la versión integrada y verificada. Se contrastó este flujo con la sección de control de versiones del enunciado.
+
+> lo ideal seria desde la rama develop y al final integrar a main cuando sea funcional no? siguiendo las bunas practicas de control de versiones

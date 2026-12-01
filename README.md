@@ -115,11 +115,18 @@ La interfaz de Swagger se habilitará en [Swagger UI](http://localhost:8080/swag
 | [Juan Pablo](#juan-pablo) | Inscripciones, asistentes y cupos | `feat/juan-inscripciones` |
 | [Fabian Camilo](#fabian-camilo) | Base común, login, sesión e integración | `feat/fabian-frontend` |
 
-Cada integrante trabaja en su rama, publica avances con commits descriptivos y los integra mediante Pull Requests. Las ramas individuales deben seguir visibles en GitHub al entregar. El registro de asistencia con IA está en [AI_USAGE.md](AI_USAGE.md).
+### Flujo de trabajo con Git
+
+1. Integramos la base inicial en `develop` mediante el primer Pull Request.
+2. Una vez integrada la base, cada integrante parte de `develop` actualizado y trabaja en la rama indicada en la tabla. Cada integrante publica avances con commits pequeños y descriptivos.
+3. Los Pull Requests de los módulos apuntan a `develop`. Allí revisamos los cambios y probamos cómo funcionan juntos.
+4. Cuando el sistema completo esté validado, abrimos el Pull Request de `develop` a `main` para entregar la versión funcional. Las cuatro ramas individuales deben seguir visibles en GitHub al momento de la entrega.
+
+El registro de asistencia con IA está en [AI_USAGE.md](AI_USAGE.md).
 
 ## Indicaciones por integrante
 
-Todos parten de la rama principal una vez integrada la base compartida. Usen el [contrato de la API](#contrato-inicial-de-la-api) para programar y probar cada módulo. En el backend, cada responsable valida sus entradas con Bean Validation, usa DTOs e inyección por constructor y documenta sus rutas con `@Tag`, `@Operation` y `@ApiResponses`. En el frontend, cada funcionalidad usa su propio módulo JavaScript e importa `apiRequest` de `frontend/api.js`.
+Usen el [contrato de la API](#contrato-inicial-de-la-api) para programar y probar cada módulo. En el backend, cada responsable valida sus entradas con Bean Validation, usa DTOs e inyección por constructor y documenta sus rutas con `@Tag`, `@Operation` y `@ApiResponses`. En el frontend, cada funcionalidad usa su propio módulo JavaScript e importa `apiRequest` de `frontend/api.js`.
 
 ### Alberth Santiago
 
