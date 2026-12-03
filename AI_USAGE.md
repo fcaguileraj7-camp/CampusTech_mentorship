@@ -41,3 +41,7 @@
 **Tramo 1 · Errores de seguridad.** Codex amplió `GlobalExceptionHandler`, añadió Spring Security Core en `build.gradle` y documentó la conexión en `README.md`. Comprobó `401` y `403` con peticiones locales.
 
 **Tramo 2 · Swagger.** Codex agregó Springdoc en `build.gradle`, configuró `OpenApiConfig` y actualizó `README.md`. Validó `bootJar`, `/swagger-ui.html`, Bearer JWT en `/v3/api-docs` y la excepción del login público.
+
+## 2026-12-03 · Codex (GPT-6)
+
+**Tramo 3 · Login y sesión.** Prompt «sigamos con lel siguiente tramo». Codex implementó el formulario, la sesión y el manejo de expiración en `frontend/` y documentó su uso en `README.md`. Comprobó ambos roles, la recarga, el cierre y los errores `401` y `403` en Chrome con respuestas simuladas.

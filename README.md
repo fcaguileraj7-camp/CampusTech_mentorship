@@ -53,6 +53,8 @@ El login recibe `email` y `password`. Ejemplo de respuesta para integrar la vist
 
 La creación de usuarios recibe `name`, `email`, `password` y `role`. Devuelve `id`, `name`, `email` y `role`. El módulo de seguridad inicializará el primer administrador al arrancar.
 
+El frontend guarda el token y los datos del usuario en `localStorage` mediante `frontend/session.js`. Para llamar una ruta protegida, importa `readSession()` y pasa `readSession()?.token` a `apiRequest` en la opción `token`. Un `401` para el token de la sesión activa devuelve al usuario al login. Un `403` conserva la sesión y devuelve el mensaje de permisos al módulo que hizo la petición.
+
 ### Talleres e inscripciones
 
 Para crear o editar un taller se envían `title`, `description`, `mentorName`, `category`, `scheduledAt` y `maxCapacity`. La fecha del taller se representa en hora local de Colombia, por ejemplo `2027-02-18T15:30:00`. Ejemplo de respuesta del catálogo:
