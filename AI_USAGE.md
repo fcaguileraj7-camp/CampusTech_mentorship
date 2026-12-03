@@ -33,3 +33,11 @@
 > todo lo tecnico, swagger, metodos, variables en ingles, y lo que sea para vista del usuario en español
 
 **Tramo 1 · Manejo global de errores.** Solicitud aplicada «hacer nuestro avance […] por tramos y […] expliques detalladamente para tener conocimientos para la sustentación». Codex implementó `ApiErrorResponse` y el paquete `exception` y los comprobó con `bootJar` y peticiones locales `200`, `400`, `404`, `405`, `409` y `500`.
+
+## 2026-12-02 · Codex (GPT-6)
+
+> y continuemos hasta completar lo que requiere miguel de nosotros para su parte, que no creo que sea mucho no?
+
+**Tramo 1 · Errores de seguridad.** Codex amplió `GlobalExceptionHandler`, añadió Spring Security Core en `build.gradle` y documentó la conexión en `README.md`. Comprobó `401` y `403` con peticiones locales.
+
+**Tramo 2 · Swagger.** Codex agregó Springdoc en `build.gradle`, configuró `OpenApiConfig` y actualizó `README.md`. Validó `bootJar`, `/swagger-ui.html`, Bearer JWT en `/v3/api-docs` y la excepción del login público.
