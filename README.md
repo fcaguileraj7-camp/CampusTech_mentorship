@@ -55,6 +55,18 @@ La creación de usuarios recibe `name`, `email`, `password` y `role`. Devuelve `
 
 El frontend guarda el token y los datos del usuario en `localStorage` mediante `frontend/session.js`. Para llamar una ruta protegida, importa `readSession()` y pasa `readSession()?.token` a `apiRequest` en la opción `token`. Un `401` para el token de la sesión activa devuelve al usuario al login. Un `403` conserva la sesión y devuelve el mensaje de permisos al módulo que hizo la petición.
 
+### Navegación del frontend
+
+`frontend/navigation.js` muestra las secciones disponibles para el rol de la sesión. El catálogo es la vista inicial. Cada módulo del equipo coloca su contenido dentro del contenedor de su sección en `frontend/index.html`.
+
+| Sección | Roles | Contenedor |
+|---|---|---|
+| Catálogo de talleres | `ADMIN`, `USER` | `#workshops-content` |
+| Mis inscripciones | `USER` | `#enrollments-content` |
+| Gestión de usuarios | `ADMIN` | `#users-content` |
+
+La navegación controla qué opciones se muestran en pantalla. El backend valida el JWT y el permiso de cada petición.
+
 ### Talleres e inscripciones
 
 Para crear o editar un taller se envían `title`, `description`, `mentorName`, `category`, `scheduledAt` y `maxCapacity`. La fecha del taller se representa en hora local de Colombia, por ejemplo `2027-02-18T15:30:00`. Ejemplo de respuesta del catálogo:
