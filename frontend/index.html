@@ -3,12 +3,31 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CampusTech_mentorship</title>
+    <title>CampusTech Mentorship</title>
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+    <nav class="navbar">
+        <span class="navbar__brand">CampusTech</span>
+        <div class="navbar__actions">
+            <span id="nav-user"></span>
+            <button id="btn-logout" class="btn btn--ghost hidden">Cerrar sesión</button>
+        </div>
+    </nav>
+
     <main id="app">
-        <h1>CampusTech_mentorship</h1>
+        <p>Cargando…</p>
     </main>
+
+    <!--
+        NOTA PARA FABIAN (módulo frontend/base):
+        Este script carga workshops.js como punto de entrada provisional.
+        Fabian debe reemplazar este bloque por su sistema de navegación por rol
+        e importar initWorkshops() desde workshops.js cuando corresponda.
+    -->
+    <script type="module">
+        import { initWorkshops } from "./workshops.js";
+        initWorkshops();
+    </script>
 </body>
 </html>
