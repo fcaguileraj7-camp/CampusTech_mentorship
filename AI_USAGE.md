@@ -103,3 +103,26 @@ En el navegador comprobó el login del `ADMIN`, la creación de una cuenta, el m
 - `gradlew test`: 12 pruebas, todas correctas.
 - Con PostgreSQL en Docker: una contraseña de 40 «ñ» (80 bytes) devuelve `400`; una de 36 «ñ» (72 bytes) crea la cuenta (`201`) y permite iniciar sesión (`200`); el login con espacios en el correo devuelve `200`.
 - En el navegador: el `ADMIN` ve «Gestión de usuarios» con el formulario dentro y crea cuentas; el aviso de bytes aparece sin llamar al backend; el `USER` no ve la sección aunque abra `#users`; no quedan ids repetidos.
+
+> cumple con lo que necesita el proyecto
+
+**Comparación con el enunciado.** Claude comparó el módulo con `Requerimientos_proyecto.txt` y encontró cuatro puntos que el enunciado pide de forma literal:
+
+- `@Bean` de `AuthenticationProvider`.
+- Un `CommandLineRunner` como `@Bean` para el `ADMIN` inicial.
+- Códigos de estado mediante `ResponseEntity`.
+- Permisos por ruta que distingan explícitamente entre `ADMIN` y `USER`.
+
+**Ajustes al enunciado.**
+
+- `config/SecurityConfig`: `DaoAuthenticationProvider` como `@Bean`, `AuthenticationManager` construido con ese proveedor y reglas por método, ruta y rol para todos los endpoints del contrato.
+- `config/DataInitializer` reemplaza a `AdminInitializer`: es una clase `@Configuration` con un `@Bean CommandLineRunner`.
+- `AuthController` y `UserController` devuelven `ResponseEntity` (`200` y `201`).
+- CORS acepta también `http://localhost:3000`.
+
+**Validación.**
+
+- `gradlew test`: 12 pruebas, todas correctas.
+- Con PostgreSQL en Docker, el `ADMIN` inicial se crea al arrancar; el login devuelve `200` y `401`, y crear un usuario devuelve `201`.
+- Matriz de permisos: sin token, todas las rutas protegidas devuelven `401`; con el rol equivocado, `403`; con el rol correcto el filtro deja pasar la petición (`404` mientras no existan los controladores de talleres e inscripciones).
+- CORS acepta el puerto `3000` y rechaza otros orígenes.
