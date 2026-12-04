@@ -1,7 +1,9 @@
 import { ApiError, apiRequest, SESSION_EXPIRED_EVENT } from "./api.js";
+import { renderNavigation } from "./navigation.js";
 import { clearSession, readSession, saveSession } from "./session.js";
 
 const roleLabels = { ADMIN: "Administrador", USER: "Participante" };
+const app = document.getElementById("app");
 const loginView = document.getElementById("login-view");
 const loginForm = document.getElementById("login-form");
 const emailInput = document.getElementById("email");
@@ -15,10 +17,12 @@ const sessionRole = document.getElementById("session-role");
 const logoutButton = document.getElementById("logout-button");
 
 function renderSession(session) {
+    app.classList.toggle("session-active", session !== null);
     loginView.hidden = session !== null;
     sessionView.hidden = session === null;
     sessionName.textContent = session?.name ?? "";
     sessionRole.textContent = session ? roleLabels[session.role] : "";
+    renderNavigation(session?.role);
 }
 
 function showLoginError(message) {
@@ -84,5 +88,6 @@ logoutButton.addEventListener("click", () => {
 });
 
 window.addEventListener(SESSION_EXPIRED_EVENT, (event) => returnToLogin(event.detail));
+window.addEventListener("hashchange", () => renderNavigation(readSession()?.role));
 
 renderSession(readSession());

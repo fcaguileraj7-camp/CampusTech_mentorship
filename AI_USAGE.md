@@ -45,3 +45,7 @@
 ## 2026-12-03 · Codex (GPT-6)
 
 **Tramo 3 · Login y sesión.** Prompt «sigamos con lel siguiente tramo». Codex implementó el formulario, la sesión y el manejo de expiración en `frontend/` y documentó su uso en `README.md`. Comprobó ambos roles, la recarga, el cierre y los errores `401` y `403` en Chrome con respuestas simuladas.
+
+## 2026-12-04 · Codex (GPT-6)
+
+**Tramo 4 · Navegación por rol.** Prompt «continuamos con nuestra parte?». Codex implementó la navegación en `frontend/` y documentó los contenedores en `README.md`. Comprobó ambos roles, la recarga y el cierre de sesión en Chrome con respuestas simuladas.
