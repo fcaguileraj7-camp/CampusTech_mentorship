@@ -1,6 +1,7 @@
 import { ApiError, apiRequest, SESSION_EXPIRED_EVENT } from "./api.js";
 import { renderNavigation } from "./navigation.js";
 import { clearSession, readSession, saveSession } from "./session.js";
+import { renderUsersPanel } from "./users.js";
 
 const roleLabels = { ADMIN: "Administrador", USER: "Participante" };
 const app = document.getElementById("app");
@@ -23,6 +24,7 @@ function renderSession(session) {
     sessionName.textContent = session?.name ?? "";
     sessionRole.textContent = session ? roleLabels[session.role] : "";
     renderNavigation(session?.role);
+    renderUsersPanel(session);
 }
 
 function showLoginError(message) {
