@@ -1,5 +1,6 @@
 package cp.campus.campustech.config;
 
+import cp.campus.campustech.security.AppUserDetailsService;
 import cp.campus.campustech.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -7,7 +8,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -56,8 +59,19 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Users
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
-                        // Other roles are checked with @PreAuthorize in each controller.
+                        // Enrollments (the most specific routes go first)
+                        .requestMatchers(HttpMethod.GET, "/api/workshops/*/enrollments").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/workshops/*/enroll").hasRole("USER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/workshops/*/enroll").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/api/enrollments/my").hasRole("USER")
+                        // Workshops
+                        .requestMatchers(HttpMethod.GET, "/api/workshops", "/api/workshops/*").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(HttpMethod.POST, "/api/workshops").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/workshops/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/workshops/*/status").hasRole("ADMIN")
+                        // Any other route needs a valid token.
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
@@ -68,9 +82,20 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Checks email and password against the database: loads the user and compares the BCrypt hash.
+     */
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
+    public AuthenticationProvider authenticationProvider(AppUserDetailsService userDetailsService,
+                                                         PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return provider;
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationProvider authenticationProvider) {
+        return new ProviderManager(authenticationProvider);
     }
 
     @Bean
