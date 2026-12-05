@@ -74,13 +74,14 @@ public class WorkshopController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update workshop",
-            description = "ADMIN only. Updates the workshop details and maximum capacity.")
+            description = "ADMIN only. Updates workshop details and capacity, which must cover existing enrollments.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Workshop updated"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),
             @ApiResponse(responseCode = "401", description = "Unauthenticated"),
             @ApiResponse(responseCode = "403", description = "ADMIN only"),
-            @ApiResponse(responseCode = "404", description = "Workshop not found")
+            @ApiResponse(responseCode = "404", description = "Workshop not found"),
+            @ApiResponse(responseCode = "409", description = "Capacity is below the current enrollment count")
     })
     public ResponseEntity<WorkshopResponse> update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request) {
         return ResponseEntity.ok(workshopService.update(id, request));

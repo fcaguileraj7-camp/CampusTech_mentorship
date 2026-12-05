@@ -11,8 +11,6 @@ import cp.campus.campustech.model.WorkshopStatus;
 import cp.campus.campustech.repository.EnrollmentRepository;
 import cp.campus.campustech.repository.UserRepository;
 import cp.campus.campustech.repository.WorkshopRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -35,9 +33,8 @@ class EnrollmentServiceTest {
     private final EnrollmentRepository enrollmentRepository = mock(EnrollmentRepository.class);
     private final UserRepository userRepository = mock(UserRepository.class);
     private final WorkshopRepository workshopRepository = mock(WorkshopRepository.class);
-    private final EntityManager entityManager = mock(EntityManager.class);
     private final EnrollmentService service = new EnrollmentService(
-            enrollmentRepository, userRepository, workshopRepository, entityManager);
+            enrollmentRepository, userRepository, workshopRepository);
 
     private User user;
     private Workshop workshop;
@@ -49,7 +46,7 @@ class EnrollmentServiceTest {
         workshop = new Workshop("Spring", "Intro", "Mentor", "Spring Boot",
                 LocalDateTime.of(2027, 2, 18, 15, 30), 2);
         ReflectionTestUtils.setField(workshop, "id", 10L);
-        when(entityManager.find(Workshop.class, 10L, LockModeType.PESSIMISTIC_WRITE)).thenReturn(workshop);
+        when(workshopRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(workshop));
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(enrollmentRepository.saveAndFlush(any(Enrollment.class))).thenAnswer(call -> call.getArgument(0));
     }
