@@ -55,9 +55,34 @@
 
             <section id="users" class="panel module-panel" data-view-panel aria-labelledby="users-title" hidden>
                 <h3 id="users-title">Gestión de usuarios</h3>
-                <div id="users-content"></div>
+                <div id="users-content">
+                    <h4 id="user-form-title">Crear usuario</h4>
+                    <form id="user-form" aria-labelledby="user-form-title" class="stacked-form" method="post" novalidate>
+                        <label for="user-name">Nombre completo</label>
+                        <input id="user-name" name="name" type="text" maxlength="120" autocomplete="off" required>
+
+                        <label for="user-email">Correo electrónico</label>
+                        <input id="user-email" name="email" type="email" maxlength="254" autocomplete="off" required>
+
+                        <label for="user-password">Contraseña inicial</label>
+                        <input id="user-password" name="password" type="password" minlength="8" maxlength="72"
+                               autocomplete="new-password" aria-describedby="user-password-hint" required>
+                        <p id="user-password-hint" class="field-hint">Entre 8 y 72 caracteres. La ñ y las letras con tilde cuentan como 2.</p>
+
+                        <label for="user-role">Rol</label>
+                        <select id="user-role" name="role" required>
+                            <option value="USER">Participante</option>
+                            <option value="ADMIN">Administrador</option>
+                        </select>
+
+                        <p id="user-error" class="form-error" role="alert" hidden></p>
+                        <p id="user-success" class="form-success" role="status" hidden></p>
+                        <button id="user-button" type="submit">Crear usuario</button>
+                    </form>
+                </div>
             </section>
         </section>
+
     </main>
 </body>
 </html>
