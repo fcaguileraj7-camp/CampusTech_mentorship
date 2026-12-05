@@ -225,3 +225,7 @@ Merge con `origin/develop` post PR #6 (Miguel) y PR #7 (Juan Pablo): conservar `
 1. **Compilar** con `cd backend && .\gradlew.bat compileJava`.
 2. Verificar que el catálogo se monta correctamente en `#workshops-content` tras el login en el navegador.
 3. Verificar que los botones «Inscribirme» / «Cancelar inscripción» de `enrollments.js` aparecen en las tarjetas del catálogo.
+
+## 2026-12-04 · Codex (GPT-6)
+
+Solicitud «hagamos lo nosotros». Codex corrigió el estado de «Mis inscripciones» al cambiar de cuenta en `frontend/app.js` y `frontend/enrollments.js`. Verificó en Chrome con PostgreSQL el cambio entre dos usuarios, una respuesta atrasada de la primera cuenta, la cancelación y la recarga.
