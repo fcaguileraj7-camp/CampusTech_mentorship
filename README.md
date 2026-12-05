@@ -53,6 +53,8 @@ El login recibe `email` y `password`. Ejemplo de respuesta para integrar la vist
 
 La creación de usuarios recibe `name`, `email`, `password` y `role`. Devuelve `id`, `name`, `email` y `role`. El módulo de seguridad inicializará el primer administrador al arrancar.
 
+**Administrador inicial.** Si la base no tiene ningún `ADMIN`, el backend crea uno al arrancar con `admin@campustech.local` y la contraseña `Admin12345*`. Puedes cambiarlos con las variables `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME`. El JWT dura 120 minutos. Define `JWT_SECRET`, de al menos 32 caracteres, para que los tokens sigan siendo válidos después de reiniciar el backend; sin ella, el backend genera una clave temporal en cada arranque.
+
 El frontend guarda el token y los datos del usuario en `localStorage` mediante `frontend/session.js`. Para llamar una ruta protegida, importa `readSession()` y pasa `readSession()?.token` a `apiRequest` en la opción `token`. Un `401` para el token de la sesión activa devuelve al usuario al login. Un `403` conserva la sesión y devuelve el mensaje de permisos al módulo que hizo la petición.
 
 ### Navegación del frontend

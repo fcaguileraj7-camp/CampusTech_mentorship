@@ -50,6 +50,83 @@
 
 **Tramo 4 · Navegación por rol.** Prompt «continuamos con nuestra parte?». Codex implementó la navegación en `frontend/` y documentó los contenedores en `README.md`. Comprobó ambos roles, la recarga y el cierre de sesión en Chrome con respuestas simuladas.
 
+## 2026-12-04 · Claude Code (Claude Opus 5.5)
+
+> queiroque mi re el. repo quetengo del proyecto de sprinboot  que tengo con palblo y fabian
+
+**Revisión del repositorio.** Claude revisó `README.md`, `Requerimientos_proyecto.txt`, la rama `develop` y la rama `feat/alberth-talleres` para ubicar el módulo de Miguel y el `SecurityConfig` provisional que dejó Alberth.
+
+> Sí, empecemos
+
+**Módulo de usuarios y seguridad.** En la rama `feat/miguel-usuarios`, Claude implementó:
+
+- `backend/build.gradle`: `spring-boot-starter-security` y JJWT 0.12.6.
+- `security/JwtService`, `security/JwtAuthenticationFilter` y `security/AppUserDetailsService`: emisión y validación del JWT y carga del usuario por correo.
+- `config/SecurityConfig`: BCrypt, `AuthenticationManager`, CORS, sesión sin estado, rutas públicas, `POST /api/users` solo para `ADMIN`, y `AuthenticationEntryPoint` y `AccessDeniedHandler` conectados al `HandlerExceptionResolver`. Amplía el `SecurityConfig` provisional de `feat/alberth-talleres`.
+- `config/AdminInitializer`: creación del primer `ADMIN` al arrancar.
+- `AuthController`, `AuthService`, `UserController`, `UserService`, los DTOs `LoginRequest`, `LoginResponse`, `CreateUserRequest` y `UserResponse`, y las consultas de `UserRepository`.
+- `frontend/users.js`, `frontend/index.html`, `frontend/app.js` y `frontend/styles.css`: formulario «Crear usuario» visible solo para `ADMIN`.
+- `application.properties`, `application-example.properties` y `README.md`: configuración y acceso del administrador inicial.
+
+> Sí, descárgalos
+
+**Validación.** Claude compiló con JDK 21 (Temurin) y arrancó el backend contra PostgreSQL 17 en Docker. Comprobó que:
+
+- Al arrancar se crea el `ADMIN` inicial con la contraseña cifrada en BCrypt.
+- El login devuelve `200` con el JWT y `401` con contraseña incorrecta o correo inexistente.
+- Las peticiones con datos o rol inválidos devuelven `400`.
+- `POST /api/users` devuelve `401` sin token o con un token inválido, `201` como `ADMIN`, `403` como `USER` y `409` con un correo repetido.
+- De dos solicitudes simultáneas con el mismo correo, solo una crea la cuenta (`201` y `409`).
+- CORS acepta el puerto `5500` y rechaza otros orígenes, y Swagger publica el login sin seguridad.
+
+En el navegador comprobó el login del `ADMIN`, la creación de una cuenta, el mensaje de correo repetido y que un `USER` no ve el formulario.
+
+> /auditar
+
+**Auditoría antes de fusionar.** Claude revisó la rama contra `develop`. El veredicto fue CAMBIOS, por tres motivos:
+
+- El formulario de usuarios no usaba el contenedor `#users-content` de la navegación por rol y repetía el id `users-title`.
+- Una contraseña de 72 caracteres o menos pero con más de 72 bytes (por ejemplo, con «ñ») provocaba un `500` en BCrypt.
+- Faltaban pruebas automáticas.
+
+> Sí, arréglalos
+
+**Arreglos de la auditoría.** Claude actualizó la rama con `develop` y conservó la navegación de Fabián en `frontend/app.js` y su entrada en este archivo. Además:
+
+- Movió el formulario a `#users-content` en `frontend/index.html` y adaptó `frontend/users.js` y `frontend/styles.css`.
+- Añadió la validación `validation/MaxBytes` para el límite de 72 bytes en `CreateUserRequest`, también en el frontend.
+- Hizo que `LoginRequest` y `CreateUserRequest` quiten los espacios del correo antes de validar.
+- Añadió `spring-boot-starter-test` y las pruebas `JwtServiceTest`, `UserServiceTest` y `CreateUserRequestValidationTest`.
+
+**Validación.**
+
+- `gradlew test`: 12 pruebas, todas correctas.
+- Con PostgreSQL en Docker: una contraseña de 40 «ñ» (80 bytes) devuelve `400`; una de 36 «ñ» (72 bytes) crea la cuenta (`201`) y permite iniciar sesión (`200`); el login con espacios en el correo devuelve `200`.
+- En el navegador: el `ADMIN` ve «Gestión de usuarios» con el formulario dentro y crea cuentas; el aviso de bytes aparece sin llamar al backend; el `USER` no ve la sección aunque abra `#users`; no quedan ids repetidos.
+
+> cumple con lo que necesita el proyecto
+
+**Comparación con el enunciado.** Claude comparó el módulo con `Requerimientos_proyecto.txt` y encontró cuatro puntos que el enunciado pide de forma literal:
+
+- `@Bean` de `AuthenticationProvider`.
+- Un `CommandLineRunner` como `@Bean` para el `ADMIN` inicial.
+- Códigos de estado mediante `ResponseEntity`.
+- Permisos por ruta que distingan explícitamente entre `ADMIN` y `USER`.
+
+**Ajustes al enunciado.**
+
+- `config/SecurityConfig`: `DaoAuthenticationProvider` como `@Bean`, `AuthenticationManager` construido con ese proveedor y reglas por método, ruta y rol para todos los endpoints del contrato.
+- `config/DataInitializer` reemplaza a `AdminInitializer`: es una clase `@Configuration` con un `@Bean CommandLineRunner`.
+- `AuthController` y `UserController` devuelven `ResponseEntity` (`200` y `201`).
+- CORS acepta también `http://localhost:3000`.
+
+**Validación.**
+
+- `gradlew test`: 12 pruebas, todas correctas.
+- Con PostgreSQL en Docker, el `ADMIN` inicial se crea al arrancar; el login devuelve `200` y `401`, y crear un usuario devuelve `201`.
+- Matriz de permisos: sin token, todas las rutas protegidas devuelven `401`; con el rol equivocado, `403`; con el rol correcto el filtro deja pasar la petición (`404` mientras no existan los controladores de talleres e inscripciones).
+- CORS acepta el puerto `3000` y rechaza otros orígenes.
+
 ## 2026-12-04 · Claude Code (Claude Sonnet 5.5)
 
 > tengo un proyecto en un repo de springboot con don fabian miguel y alberth santiago revisalo y haz mi parte
