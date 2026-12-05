@@ -9,10 +9,7 @@ import cp.campus.campustech.repository.UserRepository;
 import cp.campus.campustech.repository.WorkshopRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -29,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Real transactions against an in-memory database: two users ask for the last seat at the same time.
  */
 @SpringBootTest(
-        classes = EnrollmentConcurrencyTest.TestApplication.class,
+        classes = cp.campus.campustech.ConcurrencyTestApplication.class,
         properties = {
                 "spring.datasource.url=jdbc:h2:mem:enrollments;DB_CLOSE_DELAY=-1",
                 "spring.datasource.username=sa",
@@ -38,12 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
                 "spring.config.import="
         })
 class EnrollmentConcurrencyTest {
-
-    @SpringBootConfiguration
-    @EnableAutoConfiguration
-    @Import(EnrollmentService.class)
-    static class TestApplication {
-    }
 
     @Autowired
     private EnrollmentService service;
