@@ -49,3 +49,30 @@
 ## 2026-12-04 · Codex (GPT-6)
 
 **Tramo 4 · Navegación por rol.** Prompt «continuamos con nuestra parte?». Codex implementó la navegación en `frontend/` y documentó los contenedores en `README.md`. Comprobó ambos roles, la recarga y el cierre de sesión en Chrome con respuestas simuladas.
+
+## 2026-12-04 · Claude Code (Claude Sonnet 5.5)
+
+> tengo un proyecto en un repo de springboot con don fabian miguel y alberth santiago revisalo y haz mi parte
+
+**Revisión del repositorio.** Claude leyó `README.md`, `Requerimientos_proyecto.txt`, `develop` y las ramas `feat/alberth-talleres` y `feat/miguel-usuarios` para ubicar el módulo de Juan Pablo («Inscripciones, asistentes y cupos») y ver cómo se integra con los talleres y la seguridad de sus compañeros.
+
+**Módulo de inscripciones.** En la rama `feat/juan-inscripciones`, desde `develop`, Claude implementó:
+
+- `model/Enrollment` con `@ManyToOne` a `User` y `Workshop` y una restricción única por usuario y taller.
+- `repository/EnrollmentRepository`: `existsByUserIdAndWorkshopId`, `countByWorkshopId`, `findByUserIdAndWorkshopId` y dos consultas `@Query` con `join fetch`. `UserRepository` recibe `findByEmail`.
+- `service/EnrollmentService`: `@Transactional`, con bloqueo `PESSIMISTIC_WRITE` de la fila del taller para que dos solicitudes por el último cupo se ejecuten una detrás de otra. Los cupos se cuentan desde las inscripciones, por lo que cancelar los libera.
+- `controller/EnrollmentController` con las cuatro rutas del contrato, `ResponseEntity` (`201` y `204`) y la documentación de Swagger en inglés. Los DTOs `EnrollmentResponse` y `AttendeeResponse` son `record`.
+- `frontend/enrollments.js`, `frontend/index.html` y `frontend/styles.css`: vista «Mis inscripciones», botones «Inscribirme» y «Cancelar inscripción» y «Ver asistentes» para `ADMIN`.
+
+> Instalar JDK 21
+
+**Validación.** Claude descargó Temurin JDK 21 a una carpeta temporal y ejecutó `gradlew test`: 11 pruebas correctas.
+
+- `EnrollmentServiceTest` (9): inscripción correcta, duplicado, cupo lleno, taller en `EN_CURSO`, `FINALIZADO` o `CANCELADO`, taller inexistente, cancelación, cancelar sin estar inscrito y cancelar fuera de `PROGRAMADO`.
+- `EnrollmentConcurrencyTest` (2, con H2 en memoria): 8 usuarios piden a la vez el único cupo y solo se crea una inscripción; cancelar libera el cupo, el listado de asistentes lo refleja y otro usuario puede tomarlo. Al quitar el bloqueo a propósito, la primera prueba falla.
+
+**Sin validar.** Los controladores con JWT, Swagger, PostgreSQL y el frontend en el navegador no se ejecutaron, porque la seguridad y el catálogo de los PR #6 y #4 aún no están en `develop`. Esas comprobaciones quedan pendientes tras la integración.
+
+> hisciste todo lo mio seguro?
+
+**Revisión contra el README.** Claude comparó la entrega con la sección de Juan Pablo, señaló lo no verificado y la falta de esta entrada, y redactó este registro.
