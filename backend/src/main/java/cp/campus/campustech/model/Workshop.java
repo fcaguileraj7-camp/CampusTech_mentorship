@@ -85,4 +85,12 @@ public class Workshop {
     public WorkshopStatus getStatus() {
         return status;
     }
+
+    public void setTitle(String title) { this.title = title; }
+    public void setDescription(String description) { this.description = description; }
+    public void setMentorName(String mentorName) { this.mentorName = mentorName; }
+    public void setCategory(String category) { this.category = category; }
+    public void setScheduledAt(LocalDateTime scheduledAt) { this.scheduledAt = scheduledAt; }
+    public void setMaxCapacity(int maxCapacity) { this.maxCapacity = maxCapacity; }
+    public void setStatus(WorkshopStatus status) { this.status = status; }
 }

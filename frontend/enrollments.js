@@ -14,6 +14,7 @@ const enrollmentsContent = document.getElementById("enrollments-content");
 const workshopsContent = document.getElementById("workshops-content");
 
 let myEnrollments = [];
+let enrollmentRequestId = 0;
 let feedbackTimer;
 
 function escapeHtml(value) {
@@ -87,38 +88,66 @@ function renderMyEnrollments() {
 
 export async function loadMyEnrollments() {
     if (readSession()?.role !== "USER") {
-        myEnrollments = [];
         return;
     }
+    const requestId = ++enrollmentRequestId;
     try {
-        myEnrollments = await request("/api/enrollments/my");
+        const enrollments = await request("/api/enrollments/my");
+        if (requestId !== enrollmentRequestId) {
+            return;
+        }
+        myEnrollments = enrollments;
     } catch (error) {
-        showFeedback(errorMessage(error), true);
+        if (requestId === enrollmentRequestId) {
+            showFeedback(errorMessage(error), true);
+        }
         return;
     }
     renderMyEnrollments();
     decorateCards();
 }
 
+export function renderEnrollmentsPanel(session) {
+    // Invalidate requests started before this session was rendered.
+    enrollmentRequestId++;
+    myEnrollments = [];
+    enrollmentsContent?.replaceChildren();
+    const feedback = document.getElementById("enrollment-feedback");
+    if (feedback) {
+        feedback.hidden = true;
+        feedback.textContent = "";
+    }
+    decorateCards();
+    if (session?.role === "USER") {
+        void loadMyEnrollments();
+    }
+}
+
 // ── Inscribirme / Cancelar ──────────────────────────────────────────────────
 
 async function changeEnrollment(workshopId, action, button) {
+    const sessionToken = readSession()?.token;
+    const enrolling = action === "enroll";
     button.disabled = true;
+    let feedback = enrolling ? "Quedaste inscrito en el taller."
+        : "Tu inscripción fue cancelada y el cupo quedó libre.";
+    let failed = false;
     try {
-        if (action === "enroll") {
-            await request(`/api/workshops/${workshopId}/enroll`, { method: "POST" });
-            showFeedback("Quedaste inscrito en el taller.");
-        } else {
-            await request(`/api/workshops/${workshopId}/enroll`, { method: "DELETE" });
-            showFeedback("Tu inscripción fue cancelada y el cupo quedó libre.");
-        }
+        await request(`/api/workshops/${workshopId}/enroll`, { method: enrolling ? "POST" : "DELETE" });
     } catch (error) {
-        showFeedback(errorMessage(error), true);
+        feedback = errorMessage(error);
+        failed = true;
     } finally {
         button.disabled = false;
     }
+    if (readSession()?.token !== sessionToken) {
+        return;
+    }
+    showFeedback(feedback, failed);
     await loadMyEnrollments();
-    refreshCatalog();
+    if (readSession()?.token === sessionToken) {
+        refreshCatalog();
+    }
 }
 
 // Avisa al catálogo para que vuelva a pedir los talleres y muestre los cupos al día.
@@ -179,12 +208,15 @@ function decorateCards() {
         const workshopId = card.dataset.id;
         const enrolled = myEnrollments.some((enrollment) => String(enrollment.workshop.id) === workshopId);
         const scheduled = card.querySelector(".workshop-card__status--programado") !== null;
+        const hasSpots = Number(card.dataset.availableSpots) > 0;
         const buttons = [];
 
         if (role === "USER" && scheduled) {
-            buttons.push(enrolled
-                ? `<button type="button" class="secondary-button" data-enrollment-action="cancel" data-workshop-id="${workshopId}">Cancelar inscripción</button>`
-                : `<button type="button" data-enrollment-action="enroll" data-workshop-id="${workshopId}">Inscribirme</button>`);
+            if (enrolled) {
+                buttons.push(`<button type="button" class="secondary-button" data-enrollment-action="cancel" data-workshop-id="${workshopId}">Cancelar inscripción</button>`);
+            } else if (hasSpots) {
+                buttons.push(`<button type="button" data-enrollment-action="enroll" data-workshop-id="${workshopId}">Inscribirme</button>`);
+            }
         }
         if (role === "ADMIN") {
             buttons.push(`<button type="button" class="secondary-button" data-enrollment-action="attendees" data-workshop-id="${workshopId}">Ver asistentes</button>`);
@@ -226,5 +258,3 @@ window.addEventListener("hashchange", () => {
         loadMyEnrollments();
     }
 });
-
-loadMyEnrollments();

@@ -153,3 +153,79 @@ En el navegador comprobó el login del `ADMIN`, la creación de una cuenta, el m
 > hisciste todo lo mio seguro?
 
 **Revisión contra el README.** Claude comparó la entrega con la sección de Juan Pablo, señaló lo no verificado y la falta de esta entrada, y redactó este registro.
+
+---
+
+## 2025-07-14 · Amazon Q Developer (feat/alberth-talleres)
+
+**Módulo:** Talleres y Catálogo — Alberth Santiago Leal
+
+**Objetivo:** Implementación completa del módulo Workshop en backend (Spring Boot) y frontend (JavaScript Vanilla), sobre la arquitectura base existente, sin modificar módulos de otros integrantes.
+
+### Prompts utilizados
+
+Se proporcionó un prompt estructurado con 9 fases que solicitaba:
+- Análisis obligatorio de la arquitectura existente antes de modificar archivos.
+- Implementación de `WorkshopController`, `WorkshopService`, DTOs de entrada/salida y cambio de estado.
+- Integración con Spring Security y documentación Swagger con SpringDoc.
+- Módulo frontend `workshops.js` con catálogo, filtros, detalle, formularios ADMIN y cambio de estado.
+- Coordinación explícita con el módulo de inscripciones (Juan Pablo) para `availableSpots`.
+- Actualización de `AI_USAGE.md`.
+
+Resolución de conflictos de merge con `origin/develop` (PR #4): conservar login/sesión/navegación de Fabian, integrar catálogo en `#workshops-content`, unificar `OpenApiConfig` con la versión de develop, traducir descripciones Swagger al inglés y unir entradas de `AI_USAGE.md`.
+
+Merge con `origin/develop` post PR #6 (Miguel) y PR #7 (Juan Pablo): conservar `SecurityConfig` completo de Miguel, unificar `application.properties`, integrar `enrollments.js` en `index.html`, unir estilos de inscripciones de Juan y actualizar `WorkshopService` a un solo constructor con `EnrollmentRepository`.
+
+### Archivos creados
+
+| Archivo | Descripción |
+|---|---|
+| `backend/src/main/java/cp/campus/campustech/dto/WorkshopRequest.java` | DTO de entrada con Bean Validation |
+| `backend/src/main/java/cp/campus/campustech/dto/WorkshopStatusRequest.java` | DTO para cambio de estado |
+| `backend/src/main/java/cp/campus/campustech/dto/WorkshopResponse.java` | DTO de respuesta con `availableSpots` |
+| `backend/src/main/java/cp/campus/campustech/service/WorkshopService.java` | Lógica de negocio; `availableSpots` calculado con `EnrollmentRepository` de Juan |
+| `backend/src/main/java/cp/campus/campustech/controller/WorkshopController.java` | Endpoints REST con Swagger y `@PreAuthorize` |
+| `backend/src/main/java/cp/campus/campustech/config/OpenApiConfig.java` | Bean OpenAPI unificado con esquema Bearer JWT global |
+| `frontend/workshops.js` | Módulo JS: catálogo, filtros, detalle, formularios, cambio de estado |
+| `frontend/workshops-init.js` | Conector entre `workshops.js` y el panel `#workshops` de Fabian |
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---|---|
+| `backend/build.gradle` | `spring-security-core` + `springdoc 3.2.1` (versión de develop) |
+| `backend/src/main/java/cp/campus/campustech/model/Workshop.java` | Setters para campos editables |
+| `backend/src/main/java/cp/campus/campustech/repository/WorkshopRepository.java` | `findByStatus`, `findByCategory`, `findByStatusAndCategory` |
+| `backend/src/main/resources/application.properties` | Propiedades de SpringDoc + JWT/admin/CORS de Miguel |
+| `backend/src/main/java/cp/campus/campustech/config/SecurityConfig.java` | Reemplazada por la versión completa de Miguel (JWT, BCrypt, CORS) |
+| `frontend/index.html` | Estructura de Fabian conservada; `workshops-init.js` y `enrollments.js` integrados |
+| `frontend/styles.css` | Base de Fabian/Miguel + clases de talleres de Alberth + clases de inscripciones de Juan |
+| `AI_USAGE.md` | Entradas de Fabian, Miguel, Juan Pablo y Alberth unidas cronológicamente |
+
+### Asistencia de IA
+
+- Análisis de la arquitectura existente (entidades, repositorios, `api.js`, `session.js`, `navigation.js`, `app.js`).
+- Generación de DTOs con Bean Validation.
+- Implementación de `WorkshopService` con un solo constructor que recibe `EnrollmentRepository` para calcular `availableSpots`.
+- Implementación de `WorkshopController` con `@PreAuthorize`, `@Tag`, `@Operation` y `@ApiResponses` en inglés.
+- Unificación de `OpenApiConfig` con la versión de develop (SecurityRequirement global).
+- Módulo `workshops.js` adaptado para usar `readSession()` de `session.js` y montarse en el contenedor indicado.
+- `workshops-init.js` con MutationObserver para montar el catálogo cuando el panel se hace visible y refrescarlo al cambiar de sesión.
+- Resolución de los conflictos de merge con `origin/develop` (PR #4, PR #6 de Miguel y PR #7 de Juan Pablo).
+
+### Validaciones realizadas
+
+- Revisión manual de coherencia entre los campos reales de `Workshop.java` y los DTOs generados.
+- Verificación de firma de `apiRequest` y `readSession` antes de usarlas en `workshops.js`.
+- Verificación de la estructura de `app.js` y `navigation.js` de Fabian para integrar correctamente el catálogo.
+- Compilación con `gradlew compileJava`: no ejecutable en el entorno del agente por ausencia de JAVA_HOME. **Pendiente de verificación humana.**
+
+### Revisión humana pendiente
+
+1. **Compilar** con `cd backend && .\gradlew.bat compileJava`.
+2. Verificar que el catálogo se monta correctamente en `#workshops-content` tras el login en el navegador.
+3. Verificar que los botones «Inscribirme» / «Cancelar inscripción» de `enrollments.js` aparecen en las tarjetas del catálogo.
+
+## 2026-12-04 · Codex (GPT-6)
+
+Solicitud «hagamos lo nosotros». Codex corrigió el estado de «Mis inscripciones» al cambiar de cuenta en `frontend/app.js` y `frontend/enrollments.js`. Verificó en Chrome con PostgreSQL el cambio entre dos usuarios, una respuesta atrasada de la primera cuenta, la cancelación y la recarga.
