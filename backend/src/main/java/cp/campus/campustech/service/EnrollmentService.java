@@ -11,8 +11,6 @@ import cp.campus.campustech.model.WorkshopStatus;
 import cp.campus.campustech.repository.EnrollmentRepository;
 import cp.campus.campustech.repository.UserRepository;
 import cp.campus.campustech.repository.WorkshopRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,14 +25,12 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
     private final WorkshopRepository workshopRepository;
-    private final EntityManager entityManager;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository, UserRepository userRepository,
-                             WorkshopRepository workshopRepository, EntityManager entityManager) {
+                             WorkshopRepository workshopRepository) {
         this.enrollmentRepository = enrollmentRepository;
         this.userRepository = userRepository;
         this.workshopRepository = workshopRepository;
-        this.entityManager = entityManager;
     }
 
     /**
@@ -97,11 +93,8 @@ public class EnrollmentService {
     }
 
     private Workshop lockWorkshop(Long workshopId) {
-        Workshop workshop = entityManager.find(Workshop.class, workshopId, LockModeType.PESSIMISTIC_WRITE);
-        if (workshop == null) {
-            throw new ResourceNotFoundException("El taller solicitado no existe.");
-        }
-        return workshop;
+        return workshopRepository.findByIdForUpdate(workshopId)
+                .orElseThrow(() -> new ResourceNotFoundException("El taller solicitado no existe."));
     }
 
     private User findUser(String email) {

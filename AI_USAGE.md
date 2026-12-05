@@ -239,7 +239,7 @@ Cuando el equipo acordó el orden de integración, Miguel limitó la verificaci�
 ### Pendiente
 
 - Registrar la revisión personal de Miguel sobre el código del módulo.
-- Corregir en el módulo de talleres el hallazgo de capacidad de la auditoría de `develop`.
+- El hallazgo de capacidad se resolvió en el [seguimiento de la auditoría](#seguimiento-de-la-auditoría).
 
 <details>
 <summary>Ver prompts utilizados</summary>
@@ -490,3 +490,9 @@ actualiza al cambiar de cuenta.
 ```
 
 </details>
+
+## Seguimiento de la auditoría
+
+**2026-12-04 · Fabián Camilo · Codex (GPT-6).** Solicitud «ajustalo y deja ya todo en main». Codex corrigió la reducción de capacidad en `WorkshopService`, compartió el bloqueo de `WorkshopRepository` con `EnrollmentService` y documentó la respuesta `409` en `WorkshopController` y `README.md`. Actualizó las pruebas existentes y agregó la regresión HTTP en `EnrollmentApiTest`.
+
+**Validación.** Pasaron 25 pruebas de Gradle. En PostgreSQL, una reducción por debajo de las inscripciones devolvió `409` y conservó los datos. Se verificó que igualar la capacidad al número de inscritos es válido y que 12 pares de peticiones simultáneas de edición e inscripción conservaron la capacidad requerida. Swagger documentó el `409`.

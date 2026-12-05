@@ -87,7 +87,7 @@ Para crear o editar un taller se envían `title`, `description`, `mentorName`, `
 }
 ```
 
-El taller nace en `PROGRAMADO`. El cambio de estado recibe `status`, con uno de los valores `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` o `CANCELADO`. Inscripción y cancelación requieren `PROGRAMADO`. La inscripción obtiene el usuario del JWT y el taller de la ruta. `EnrollmentService` bloquea la fila del taller durante la transacción para que dos solicitudes por el último cupo produzcan una sola inscripción.
+El taller nace en `PROGRAMADO`. El cambio de estado recibe `status`, con uno de los valores `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` o `CANCELADO`. Inscripción y cancelación requieren `PROGRAMADO`. La inscripción obtiene el usuario del JWT y el taller de la ruta. Las inscripciones y las ediciones bloquean la fila del taller durante la transacción. Dos solicitudes por el último cupo producen una sola inscripción, y reducir la capacidad por debajo de las inscripciones existentes devuelve `409`.
 
 La creación de una inscripción y cada elemento de «Mis inscripciones» devuelven el siguiente formato.
 
