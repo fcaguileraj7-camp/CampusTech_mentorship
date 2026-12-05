@@ -1,5 +1,6 @@
 import { apiRequest, ApiError } from "./api.js";
 import { readSession } from "./session.js";
+import { ENROLLMENT_CHANGED_EVENT } from "./enrollments.js";
 
 // ── Helpers de sesión ────────────────────────────────────────────────────────
 
@@ -70,21 +71,28 @@ function formatDate(iso) {
     });
 }
 
+function esc(value) {
+    return String(value).replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
 function renderCard(w) {
     const admin = isAdmin();
+    const noSpots = w.availableSpots <= 0;
+    const spotsText = noSpots ? "<strong>Sin cupos</strong>" : esc(w.availableSpots);
     return `
     <article class="workshop-card" data-id="${w.id}">
       <header class="workshop-card__header">
-        <h3 class="workshop-card__title">${w.title}</h3>
-        <span class="workshop-card__status workshop-card__status--${w.status.toLowerCase()}">${statusLabel(w.status)}</span>
+        <h3 class="workshop-card__title">${esc(w.title)}</h3>
+        <span class="workshop-card__status workshop-card__status--${esc(w.status.toLowerCase())}">${esc(statusLabel(w.status))}</span>
       </header>
-      <p class="workshop-card__desc">${w.description}</p>
+      <p class="workshop-card__desc">${esc(w.description)}</p>
       <dl class="workshop-card__meta">
-        <dt>Mentor</dt><dd>${w.mentorName}</dd>
-        <dt>Categoría</dt><dd>${w.category}</dd>
-        <dt>Fecha</dt><dd>${formatDate(w.scheduledAt)}</dd>
-        <dt>Capacidad</dt><dd>${w.maxCapacity}</dd>
-        <dt>Cupos disponibles</dt><dd>${w.availableSpots}</dd>
+        <dt>Mentor</dt><dd>${esc(w.mentorName)}</dd>
+        <dt>Categoría</dt><dd>${esc(w.category)}</dd>
+        <dt>Fecha</dt><dd>${esc(formatDate(w.scheduledAt))}</dd>
+        <dt>Capacidad</dt><dd>${esc(w.maxCapacity)}</dd>
+        <dt>Cupos disponibles</dt><dd>${spotsText}</dd>
       </dl>
       <div class="workshop-card__actions">
         <button class="btn btn--secondary" data-action="detail" data-id="${w.id}">Ver detalle</button>
@@ -110,15 +118,15 @@ function renderDetail(w) {
     if (!modal || !body) return;
 
     body.innerHTML = `
-      <h2>${w.title}</h2>
-      <p>${w.description}</p>
+      <h2>${esc(w.title)}</h2>
+      <p>${esc(w.description)}</p>
       <dl class="workshop-card__meta">
-        <dt>Mentor</dt><dd>${w.mentorName}</dd>
-        <dt>Categoría</dt><dd>${w.category}</dd>
-        <dt>Fecha</dt><dd>${formatDate(w.scheduledAt)}</dd>
-        <dt>Capacidad máxima</dt><dd>${w.maxCapacity}</dd>
-        <dt>Cupos disponibles</dt><dd>${w.availableSpots}</dd>
-        <dt>Estado</dt><dd>${statusLabel(w.status)}</dd>
+        <dt>Mentor</dt><dd>${esc(w.mentorName)}</dd>
+        <dt>Categoría</dt><dd>${esc(w.category)}</dd>
+        <dt>Fecha</dt><dd>${esc(formatDate(w.scheduledAt))}</dd>
+        <dt>Capacidad máxima</dt><dd>${esc(w.maxCapacity)}</dd>
+        <dt>Cupos disponibles</dt><dd>${esc(w.availableSpots)}</dd>
+        <dt>Estado</dt><dd>${esc(statusLabel(w.status))}</dd>
       </dl>`;
     modal.classList.remove("hidden");
 }
@@ -298,6 +306,9 @@ export function initWorkshops(containerId = "app") {
     renderWorkshopsSection(container);
     bindEvents(container);
     loadCatalog();
+
+    // Refrescar cupos cuando enrollments.js confirma una inscripción o cancelación.
+    window.addEventListener(ENROLLMENT_CHANGED_EVENT, loadCatalog);
 }
 
 function renderWorkshopsSection(container) {

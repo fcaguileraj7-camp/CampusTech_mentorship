@@ -2,6 +2,7 @@ package cp.campus.campustech.dto;
 
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -25,6 +26,7 @@ public class WorkshopRequest {
     @Size(max = 100)
     private String category;
 
+    @NotNull
     @Future
     private LocalDateTime scheduledAt;
 

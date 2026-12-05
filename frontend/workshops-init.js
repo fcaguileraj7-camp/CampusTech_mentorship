@@ -1,4 +1,5 @@
 import { initWorkshops, refreshWorkshops } from "./workshops.js";
+import { SESSION_EXPIRED_EVENT } from "./api.js";
 
 let mounted = false;
 
@@ -15,10 +16,11 @@ if (workshopsPanel) {
     }).observe(workshopsPanel, { attributes: true, attributeFilter: ["hidden"] });
 }
 
-// Al cerrar sesión (o cambiar de cuenta) el panel se oculta y la sesión se borra.
-// Reseteamos mounted para que la próxima sesión vuelva a montar el catálogo limpio.
-window.addEventListener("storage", (event) => {
-    if (event.key === "campustech.session" && !event.newValue) {
-        mounted = false;
-    }
-});
+// Resetear cuando el usuario cierra sesión (botón logout o token expirado).
+// Así la próxima sesión vuelve a montar el catálogo con el rol correcto.
+function resetCatalog() {
+    mounted = false;
+}
+
+document.getElementById("logout-button")?.addEventListener("click", resetCatalog);
+window.addEventListener(SESSION_EXPIRED_EVENT, resetCatalog);
