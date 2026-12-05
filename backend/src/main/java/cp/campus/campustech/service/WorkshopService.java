@@ -2,12 +2,14 @@ package cp.campus.campustech.service;
 
 import cp.campus.campustech.dto.WorkshopRequest;
 import cp.campus.campustech.dto.WorkshopResponse;
+import cp.campus.campustech.exception.BusinessRuleException;
 import cp.campus.campustech.model.Workshop;
 import cp.campus.campustech.model.WorkshopStatus;
 import cp.campus.campustech.repository.EnrollmentRepository;
 import cp.campus.campustech.repository.WorkshopRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -59,10 +61,13 @@ public class WorkshopService {
         return toResponse(workshopRepository.save(workshop));
     }
 
+    @Transactional
     public WorkshopResponse update(Long id, WorkshopRequest request) {
-        Workshop workshop = workshopRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Taller no encontrado con id: " + id));
+        Workshop workshop = lockWorkshop(id);
+        long enrolled = enrollmentRepository.countByWorkshopId(id);
+        if (request.getMaxCapacity() < enrolled) {
+            throw new BusinessRuleException("La capacidad máxima no puede ser menor que la cantidad de inscritos.");
+        }
 
         workshop.setTitle(request.getTitle());
         workshop.setDescription(request.getDescription());
@@ -71,20 +76,28 @@ public class WorkshopService {
         workshop.setScheduledAt(request.getScheduledAt());
         workshop.setMaxCapacity(request.getMaxCapacity());
 
-        return toResponse(workshopRepository.save(workshop));
+        return toResponse(workshop, enrolled);
     }
 
+    @Transactional
     public WorkshopResponse updateStatus(Long id, WorkshopStatus newStatus) {
-        Workshop workshop = workshopRepository.findById(id)
+        Workshop workshop = lockWorkshop(id);
+        workshop.setStatus(newStatus);
+        return toResponse(workshop);
+    }
+
+    private Workshop lockWorkshop(Long id) {
+        return workshopRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Taller no encontrado con id: " + id));
-        workshop.setStatus(newStatus);
-        return toResponse(workshopRepository.save(workshop));
     }
 
     private WorkshopResponse toResponse(Workshop w) {
-        int enrolled = (int) enrollmentRepository.countByWorkshopId(w.getId());
-        int available = Math.max(0, w.getMaxCapacity() - enrolled);
+        return toResponse(w, enrollmentRepository.countByWorkshopId(w.getId()));
+    }
+
+    private WorkshopResponse toResponse(Workshop w, long enrolled) {
+        int available = (int) Math.max(0, w.getMaxCapacity() - enrolled);
         return new WorkshopResponse(
                 w.getId(), w.getTitle(), w.getDescription(), w.getMentorName(),
                 w.getCategory(), w.getScheduledAt(), w.getMaxCapacity(), available, w.getStatus()

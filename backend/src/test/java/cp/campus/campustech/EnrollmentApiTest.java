@@ -82,6 +82,39 @@ class EnrollmentApiTest {
         assertThat(call("POST", enroll, luis).statusCode()).isEqualTo(201);
     }
 
+    @Test
+    void rejectsCapacityBelowExistingEnrollmentsWithoutSavingOtherChanges() throws Exception {
+        LocalDateTime scheduledAt = LocalDateTime.now().plusDays(7).withNano(0);
+        long workshopId = workshopRepository.save(new Workshop("Java", "Intro", "Mentor", "Java",
+                scheduledAt, 3)).getId();
+        String admin = login(ADMIN_EMAIL, ADMIN_PASSWORD);
+        createUser(admin, "Laura", "laura@campus.test", "USER");
+        createUser(admin, "David", "david@campus.test", "USER");
+        String workshopPath = "/api/workshops/" + workshopId;
+        assertThat(call("POST", workshopPath + "/enroll", login("laura@campus.test", USER_PASSWORD))
+                .statusCode()).isEqualTo(201);
+        assertThat(call("POST", workshopPath + "/enroll", login("david@campus.test", USER_PASSWORD))
+                .statusCode()).isEqualTo(201);
+
+        String update = """
+                {"title":"Java actualizado","description":"Intro","mentorName":"Mentor",
+                 "category":"Java","scheduledAt":"%s","maxCapacity":%d}
+                """;
+        HttpResponse<String> rejected = send("PUT", workshopPath, admin, update.formatted(scheduledAt, 1));
+        assertThat(rejected.statusCode()).isEqualTo(409);
+        assertThat(rejected.body()).contains("La capacidad máxima no puede ser menor que la cantidad de inscritos.");
+        Workshop current = workshopRepository.findById(workshopId).orElseThrow();
+        assertThat(current.getTitle()).isEqualTo("Java");
+        assertThat(current.getMaxCapacity()).isEqualTo(3);
+        assertThat(call("GET", workshopPath + "/enrollments", admin).body())
+                .contains("laura@campus.test", "david@campus.test");
+
+        HttpResponse<String> accepted = send("PUT", workshopPath, admin, update.formatted(scheduledAt, 2));
+        assertThat(accepted.statusCode()).isEqualTo(200);
+        assertThat(accepted.body()).contains("\"maxCapacity\":2", "\"availableSpots\":0");
+        assertThat(workshopRepository.findById(workshopId).orElseThrow().getMaxCapacity()).isEqualTo(2);
+    }
+
     private String login(String email, String password) throws Exception {
         HttpResponse<String> response = send("POST", "/api/auth/login", null,
                 "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}");
