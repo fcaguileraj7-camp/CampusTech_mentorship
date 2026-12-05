@@ -2,11 +2,11 @@
 
 Plataforma de talleres y mentorías técnicas. El backend es una API REST con Java 21, Spring Boot, Gradle, Spring Data JPA y PostgreSQL. El frontend se sirve por separado y usa HTML, CSS y JavaScript con `fetch`.
 
-Esta base contiene la configuración de arranque, los modelos `User` y `Workshop` con sus repositorios y la estructura inicial del frontend. Las rutas de este documento son el contrato para los módulos que trabajará el equipo.
+El backend recibe DTOs en los controladores, aplica las reglas de negocio en los servicios y guarda usuarios, talleres e inscripciones mediante repositorios JPA. Spring Security controla el acceso por rol con JWT. El cliente estático gestiona la sesión y consume la API desde un origen permitido por CORS.
 
 ## Arranque local
 
-1. Instala un JDK 21 y arranca PostgreSQL. Desde un cliente de PostgreSQL, crea la base `campustech_mentorship` con tu cuenta de desarrollo.
+1. Instala un JDK 21 y arranca PostgreSQL. En `psql` o en pgAdmin, con tu cuenta de desarrollo, ejecuta `CREATE DATABASE campustech_mentorship;`.
 2. Desde la raíz, configura la conexión. Copia la plantilla y reemplaza `${DB_USER}` y `${DB_PASSWORD}` por los valores locales. Ajusta el puerto si tu instalación usa uno distinto de `5432`.
 
    ```powershell
@@ -14,14 +14,14 @@ Esta base contiene la configuración de arranque, los modelos `User` y `Workshop
    Copy-Item .\src\main\resources\application-example.properties .\application-local.properties
    ```
 
-   También puedes configurar las variables `DB_URL`, `DB_USER` y `DB_PASSWORD` en tu entorno. `DB_URL` tiene el formato `jdbc:postgresql://localhost:5432/campustech_mentorship`.
+   En Linux o macOS usa `cp src/main/resources/application-example.properties application-local.properties` desde `backend/`. También puedes configurar `DB_URL`, `DB_USER` y `DB_PASSWORD` en el entorno. Usa `jdbc:postgresql://localhost:5432/campustech_mentorship` como `DB_URL` para una instalación local en el puerto predeterminado.
 
-3. En `backend/`, ejecuta `.\gradlew.bat bootRun` en Windows o `bash ./gradlew bootRun` en Linux o macOS. Spring Boot inicia en el puerto `8080` y JPA crea las tablas iniciales en la base de desarrollo.
-4. Sirve `frontend/` con Live Server en el puerto `5500` y abre `index.html`. El módulo `api.js` centraliza las peticiones y recibe el token cuando la ruta lo requiere.
+3. En `backend/`, ejecuta `.\gradlew.bat bootRun` en Windows o `bash ./gradlew bootRun` en Linux o macOS. Spring Boot inicia en el puerto `8080`. JPA crea las tablas y `DataInitializer` crea el primer administrador en una base vacía. El [esquema de PostgreSQL](database/schema.sql) documenta la estructura generada por JPA. El arranque normal crea esa estructura automáticamente.
+4. Abre `frontend/` como carpeta en Live Server, sírvela en el puerto `5500` y entra en [la aplicación](http://127.0.0.1:5500/index.html). Los orígenes admitidos incluyen `http://127.0.0.1:5500` y `http://localhost:5500`. Usa las credenciales locales del administrador para crear los usuarios de prueba desde **Gestión de usuarios**.
 
-## Contrato inicial de la API
+## Contrato de la API
 
-Las peticiones con cuerpo usan JSON. Las rutas protegidas reciben `Authorization: Bearer <token>`. Los roles en las respuestas son `ADMIN` y `USER`. Spring Security aplicará las autoridades `ROLE_ADMIN` y `ROLE_USER`.
+Las peticiones con cuerpo usan JSON. Las rutas protegidas reciben `Authorization: Bearer <token>`. Los roles en las respuestas son `ADMIN` y `USER`. Spring Security aplica las autoridades `ROLE_ADMIN` y `ROLE_USER`.
 
 | Método y ruta | Acceso | Respuesta exitosa |
 |---|---|---|
@@ -39,7 +39,7 @@ Las peticiones con cuerpo usan JSON. Las rutas protegidas reciben `Authorization
 
 ### Usuarios y sesión
 
-El login recibe `email` y `password`. Ejemplo de respuesta para integrar la vista de inicio de sesión:
+El login recibe `email` y `password`. En caso de éxito, responde con un cuerpo como el siguiente.
 
 ```json
 {
@@ -51,15 +51,15 @@ El login recibe `email` y `password`. Ejemplo de respuesta para integrar la vist
 }
 ```
 
-La creación de usuarios recibe `name`, `email`, `password` y `role`. Devuelve `id`, `name`, `email` y `role`. El módulo de seguridad inicializará el primer administrador al arrancar.
+La creación de usuarios recibe `name`, `email`, `password` y `role`. Devuelve `id`, `name`, `email` y `role`.
 
-**Administrador inicial.** Si la base no tiene ningún `ADMIN`, el backend crea uno al arrancar con `admin@campustech.local` y la contraseña `Admin12345*`. Puedes cambiarlos con las variables `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME`. El JWT dura 120 minutos. Define `JWT_SECRET`, de al menos 32 caracteres, para que los tokens sigan siendo válidos después de reiniciar el backend; sin ella, el backend genera una clave temporal en cada arranque.
+**Administrador inicial de evaluación local.** Si la base no tiene ningún `ADMIN`, el backend crea uno con el correo `admin@campustech.local` y la contraseña `Admin12345*`. Para un entorno compartido, define `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME` antes del primer arranque. El JWT dura 120 minutos. Define `JWT_SECRET` con al menos 32 caracteres para conservar la validez de los tokens al reiniciar. Por defecto, el backend genera una clave temporal en cada arranque.
 
 El frontend guarda el token y los datos del usuario en `localStorage` mediante `frontend/session.js`. Para llamar una ruta protegida, importa `readSession()` y pasa `readSession()?.token` a `apiRequest` en la opción `token`. Un `401` para el token de la sesión activa devuelve al usuario al login. Un `403` conserva la sesión y devuelve el mensaje de permisos al módulo que hizo la petición.
 
 ### Navegación del frontend
 
-`frontend/navigation.js` muestra las secciones disponibles para el rol de la sesión. El catálogo es la vista inicial. Cada módulo del equipo coloca su contenido dentro del contenedor de su sección en `frontend/index.html`.
+`frontend/navigation.js` muestra las secciones disponibles para el rol de la sesión. El catálogo es la vista inicial. Cada módulo renderiza su contenido dentro de la sección correspondiente en `frontend/index.html`.
 
 | Sección | Roles | Contenedor |
 |---|---|---|
@@ -71,7 +71,7 @@ La navegación controla qué opciones se muestran en pantalla. El backend valida
 
 ### Talleres e inscripciones
 
-Para crear o editar un taller se envían `title`, `description`, `mentorName`, `category`, `scheduledAt` y `maxCapacity`. La fecha del taller se representa en hora local de Colombia, por ejemplo `2027-02-18T15:30:00`. Ejemplo de respuesta del catálogo:
+Para crear o editar un taller se envían `title`, `description`, `mentorName`, `category`, `scheduledAt` y `maxCapacity`. La fecha del taller se representa en hora local de Colombia, por ejemplo `2027-02-18T15:30:00`. El catálogo devuelve la capacidad y los cupos disponibles de cada taller.
 
 ```json
 {
@@ -87,9 +87,9 @@ Para crear o editar un taller se envían `title`, `description`, `mentorName`, `
 }
 ```
 
-El taller nace en `PROGRAMADO`. El cambio de estado recibe `status`, con uno de los valores `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` o `CANCELADO`. Inscripción y cancelación requieren `PROGRAMADO`. La inscripción obtiene el usuario del JWT y el taller de la ruta. El backend debe confirmar la inscripción y actualizar la disponibilidad de forma atómica.
+El taller nace en `PROGRAMADO`. El cambio de estado recibe `status`, con uno de los valores `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` o `CANCELADO`. Inscripción y cancelación requieren `PROGRAMADO`. La inscripción obtiene el usuario del JWT y el taller de la ruta. `EnrollmentService` bloquea la fila del taller durante la transacción para que dos solicitudes por el último cupo produzcan una sola inscripción.
 
-La creación de una inscripción y cada elemento de «Mis inscripciones» comparten esta estructura:
+La creación de una inscripción y cada elemento de «Mis inscripciones» devuelven el siguiente formato.
 
 ```json
 {
@@ -108,7 +108,7 @@ El listado de asistentes devuelve `enrollmentId`, `userId`, `name`, `email` y `e
 
 ### Errores y documentación interactiva
 
-El frontend muestra el `message` del backend. Los códigos acordados son `400` para datos inválidos, `401` para fallo de acceso por credenciales o token, `403` para permisos insuficientes, `404` para recursos inexistentes, `409` para conflictos de negocio y `500` para errores inesperados. Ejemplo para un taller lleno:
+El frontend muestra el `message` del backend. La API responde con `400` para datos inválidos, `401` para fallo de acceso por credenciales o token, `403` para permisos insuficientes, `404` para recursos inexistentes, `409` para conflictos de negocio y `500` para errores inesperados. Una inscripción sin cupo disponible se devuelve así.
 
 ```json
 {
@@ -120,9 +120,9 @@ El frontend muestra el `message` del backend. Los códigos acordados son `400` p
 }
 ```
 
-Abre [Swagger UI](http://localhost:8080/swagger-ui.html) y usa **Authorize** con el JWT obtenido en el login. OpenAPI aplica el esquema `bearerAuth` por defecto. En el método de `POST /api/auth/login`, agrega `@SecurityRequirements` sin argumentos para documentar que esa operación es pública. Cada responsable documentará sus controladores y los códigos de respuesta de sus endpoints.
+Abre [Swagger UI](http://localhost:8080/swagger-ui.html), ejecuta `POST /api/auth/login` y pega el JWT devuelto en **Authorize**. Las operaciones protegidas usan el esquema `bearerAuth`. Consulta también la [especificación OpenAPI](http://localhost:8080/v3/api-docs).
 
-Para conservar el formato común de errores en la cadena de seguridad, conecta `AuthenticationEntryPoint` y `AccessDeniedHandler` al `HandlerExceptionResolver` de MVC. Inyecta el bean con `@Qualifier("handlerExceptionResolver")` y llama a `exceptionResolver.resolveException(request, response, null, exception)`. El manejador global devuelve `401` para `AuthenticationException` y `403` para `AccessDeniedException`. Si el login lanza `BadCredentialsException`, el manejador también devuelve `401` con el mensaje de credenciales incorrectas.
+`SecurityConfig` conecta los errores de autenticación y permisos con el `HandlerExceptionResolver` de Spring MVC. `GlobalExceptionHandler` usa el mismo formato JSON para esos errores y para los errores de negocio y validación.
 
 ## Convención de idioma
 
@@ -131,7 +131,7 @@ Para conservar el formato común de errores en la cadena de seguridad, conecta `
 - **Textos para el usuario en español.** Escribe en español los títulos, etiquetas, botones, formularios, validaciones, confirmaciones y mensajes de error que se muestran en la aplicación. También va en español el valor del campo `message` que el frontend muestra al usuario.
 - **Estados del taller según el enunciado.** Usa `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` y `CANCELADO` como valores del contrato de la API.
 
-## Equipo y ramas propuestas
+## Equipo y ramas
 
 | Integrante | Módulo | Rama |
 |---|---|---|
@@ -149,37 +149,22 @@ Para conservar el formato común de errores en la cadena de seguridad, conecta `
 
 El registro de asistencia con IA está en [AI_USAGE.md](AI_USAGE.md).
 
-## Indicaciones por integrante
+## Recorrido para la sustentación
 
-Usen el [contrato de la API](#contrato-inicial-de-la-api) para programar y probar cada módulo. En el backend, cada responsable valida sus entradas con Bean Validation, usa DTOs e inyección por constructor y documenta sus rutas con `@Tag`, `@Operation` y `@ApiResponses`. En el frontend, cada funcionalidad usa su propio módulo JavaScript e importa `apiRequest` de `frontend/api.js`.
+Ejecuta las pruebas con `.\gradlew.bat test` en Windows o `bash ./gradlew test` en Linux o macOS, desde `backend/`. Las pruebas automáticas usan H2 para los escenarios de persistencia. Para demostrar los cupos con PostgreSQL, usa la aplicación conectada a tu base local.
 
 ### Alberth Santiago
 
-- **Empieza por** `Workshop` y `WorkshopRepository`. Implementa la creación, consulta, filtros, edición y cambio de estado de los talleres. Valida los campos requeridos, la fecha futura y la capacidad positiva en los DTOs de entrada.
-- **En el frontend**, implementa el catálogo y el detalle de talleres, los filtros y los formularios de creación y edición para `ADMIN`. Acuerda con Juan cómo consultar `availableSpots` y cómo integrar las acciones de inscripción en el catálogo.
-- **Comprueba tu entrega** creando un taller como `ADMIN`, editándolo, cambiando su estado y consultándolo con ambos roles. El catálogo debe filtrar por estado o categoría y mostrar capacidad total y cupos disponibles.
+Explica `WorkshopRequest`, `WorkshopService` y `WorkshopRepository`. Como `ADMIN`, crea un taller con un cupo, edítalo y muéstralo en los filtros por estado y categoría. Déjalo en `PROGRAMADO` para la prueba de inscripciones. [PR de talleres](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/4)
 
 ### Miguel Alejandro
 
-- **Empieza por** `User`, `Role` y `UserRepository`. Implementa `POST /api/auth/login` y el registro interno `POST /api/users`. Configura los beans de BCrypt, autenticación y CORS, el filtro JWT, el acceso por ruta y rol y la creación automática del primer `ADMIN`.
-- **En el frontend**, implementa el formulario de creación de usuarios del panel `ADMIN`. Acuerda con Fabian la respuesta del login y el formato de los errores de seguridad. Deja habilitadas las rutas públicas de login y documentación según el enunciado.
-- **Comprueba tu entrega** iniciando sesión con el administrador inicial, creando una cuenta y verificando `401` ante credenciales o token inválidos y `403` cuando un `USER` intenta crear una cuenta. Prueba una petición desde el frontend servido en el origen configurado en CORS.
+Explica la creación automática del administrador, los beans de autenticación y BCrypt, la validación del JWT y el acceso por rol. Desde **Gestión de usuarios**, crea dos cuentas `USER` para la demostración. Muestra un `401` sin token y un `403` cuando un `USER` intenta registrar una cuenta. [PR de usuarios y seguridad](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/6)
 
 ### Juan Pablo
 
-- **Empieza por** la entidad `Enrollment` relacionándola con `User` y `Workshop`. Implementa las rutas para inscribirse, cancelar, consultar «Mis inscripciones» y listar asistentes. Usa el usuario autenticado y asegura que las operaciones de cupos sean transaccionales, incluso con solicitudes simultáneas.
-- **En el frontend**, implementa las acciones «Inscribirme» y «Cancelar», la vista «Mis inscripciones» y el listado de asistentes para `ADMIN`. Coordina con Alberth la actualización del catálogo tras una inscripción o cancelación.
-- **Comprueba tu entrega** intentando una inscripción duplicada, una en un taller con cupo lleno y una en un taller que ya salió de `PROGRAMADO`. Prueba también que cancelar libera el cupo, que el listado de asistentes refleja el cambio y que dos solicitudes simultáneas por el último cupo producen una sola inscripción.
+Explica la relación entre `Enrollment`, `User` y `Workshop` y el bloqueo transaccional. Lanza dos solicitudes por el último cupo con las cuentas de prueba y muestra el `201` y el `409`. Consulta los asistentes como `ADMIN`, cancela como el usuario inscrito y comprueba que el otro puede tomar el cupo. [PR de inscripciones](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/7)
 
 ### Fabian Camilo
 
-- **Empieza por** `frontend/index.html` y `frontend/api.js`. Implementa el login, el almacenamiento de la sesión en `localStorage`, el cierre de sesión y la navegación por rol. Acuerda con los demás cómo conectar sus módulos a las vistas y muestra los mensajes de error del backend.
-- **En el backend**, configura el bean de OpenAPI con el esquema Bearer JWT y el manejo global de errores con `@RestControllerAdvice`. Coordina con Miguel para que los errores del filtro de seguridad sigan el mismo formato JSON.
-- **Comprueba tu entrega** recorriendo los flujos de `ADMIN` y `USER` desde el navegador y verificando las rutas protegidas en Swagger. Consolida las instrucciones definitivas de arranque y el acceso de prueba del administrador inicial en el README.
-
-## Verificación para la entrega
-
-- Explicar el flujo de cada módulo y mostrar las capas exigidas, la inyección por constructor y los beans de configuración.
-- Demostrar la persistencia de usuarios, talleres e inscripciones, incluida la prueba de dos solicitudes simultáneas por el último cupo.
-- Probar en Swagger los DTOs, los estados HTTP, los errores uniformes y los permisos de ambos roles con JWT.
-- Ejecutar los flujos de `ADMIN` y `USER` en el navegador con CORS, documentar el acceso del administrador inicial de evaluación y verificar el historial de GitHub y `AI_USAGE.md`.
+Muestra **Authorize** en Swagger y el cuerpo común de errores. En el navegador, recarga con sesión activa, cambia de cuenta en la misma pestaña y comprueba que «Mis inscripciones» muestra solo los datos de la cuenta activa. Explica cómo `api.js` y `session.js` manejan el JWT y cómo se conectan las vistas por rol. [PR de login](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/3) · [PR de navegación](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/5)
