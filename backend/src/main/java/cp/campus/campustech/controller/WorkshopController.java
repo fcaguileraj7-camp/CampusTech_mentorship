@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,41 +38,43 @@ public class WorkshopController {
             @ApiResponse(responseCode = "401", description = "Unauthenticated"),
             @ApiResponse(responseCode = "403", description = "Insufficient permissions")
     })
-    public List<WorkshopResponse> list(
+    public ResponseEntity<List<WorkshopResponse>> list(
             @RequestParam(required = false) WorkshopStatus status,
             @RequestParam(required = false) String category) {
-        return workshopService.findAll(status, category);
+        return ResponseEntity.ok(workshopService.findAll(status, category));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    @Operation(summary = "Get workshop by ID")
+    @Operation(summary = "Get workshop by ID",
+            description = "Returns a workshop with its current status, capacity and available seats.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Workshop found"),
             @ApiResponse(responseCode = "401", description = "Unauthenticated"),
             @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
-    public WorkshopResponse getById(@PathVariable Long id) {
-        return workshopService.findById(id);
+    public ResponseEntity<WorkshopResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(workshopService.findById(id));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Create workshop")
+    @Operation(summary = "Create workshop",
+            description = "ADMIN only. Creates a scheduled workshop with a future date and positive capacity.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Workshop created"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),
             @ApiResponse(responseCode = "401", description = "Unauthenticated"),
             @ApiResponse(responseCode = "403", description = "ADMIN only")
     })
-    public WorkshopResponse create(@Valid @RequestBody WorkshopRequest request) {
-        return workshopService.create(request);
+    public ResponseEntity<WorkshopResponse> create(@Valid @RequestBody WorkshopRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(workshopService.create(request));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Update workshop")
+    @Operation(summary = "Update workshop",
+            description = "ADMIN only. Updates the workshop details and maximum capacity.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Workshop updated"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),
@@ -79,13 +82,14 @@ public class WorkshopController {
             @ApiResponse(responseCode = "403", description = "ADMIN only"),
             @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
-    public WorkshopResponse update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request) {
-        return workshopService.update(id, request);
+    public ResponseEntity<WorkshopResponse> update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request) {
+        return ResponseEntity.ok(workshopService.update(id, request));
     }
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Update workshop status")
+    @Operation(summary = "Update workshop status",
+            description = "ADMIN only. Changes the status. Only scheduled workshops accept enrollments.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Status updated"),
             @ApiResponse(responseCode = "400", description = "Invalid status value"),
@@ -93,8 +97,8 @@ public class WorkshopController {
             @ApiResponse(responseCode = "403", description = "ADMIN only"),
             @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
-    public WorkshopResponse updateStatus(@PathVariable Long id,
-                                         @Valid @RequestBody WorkshopStatusRequest request) {
-        return workshopService.updateStatus(id, request.getStatus());
+    public ResponseEntity<WorkshopResponse> updateStatus(@PathVariable Long id,
+                                                         @Valid @RequestBody WorkshopStatusRequest request) {
+        return ResponseEntity.ok(workshopService.updateStatus(id, request.getStatus()));
     }
 }

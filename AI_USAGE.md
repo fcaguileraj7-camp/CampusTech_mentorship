@@ -229,3 +229,7 @@ Merge con `origin/develop` post PR #6 (Miguel) y PR #7 (Juan Pablo): conservar `
 ## 2026-12-04 · Codex (GPT-6)
 
 Solicitud «hagamos lo nosotros». Codex corrigió el estado de «Mis inscripciones» al cambiar de cuenta en `frontend/app.js` y `frontend/enrollments.js`. Verificó en Chrome con PostgreSQL el cambio entre dos usuarios, una respuesta atrasada de la primera cuenta, la cancelación y la recarga.
+
+## 2026-12-04 · Codex (GPT-6)
+
+Solicitud «conteja y deja todo listo antes de mergear a main». Codex cotejó el enunciado, completó `WorkshopController` y `README.md` y exportó `database/schema.sql`. Verificó 24 pruebas de Gradle, las 11 operaciones OpenAPI, CORS, el inicio con el administrador local y los cupos concurrentes en PostgreSQL. Restauró el esquema en una base vacía.
