@@ -3,9 +3,10 @@
 
 body {
     margin: 0;
+    background: #f1f5f9;
+    color: #172b43;
     font-family: system-ui, sans-serif;
-    background: #f5f7fa;
-    color: #1a1a2e;
+    line-height: 1.5;
 }
 
 /* ── Navbar ───────────────────────────────────────────────────────────────── */
@@ -24,12 +25,136 @@ body {
 
 /* ── Layout principal ─────────────────────────────────────────────────────── */
 main {
-    max-width: 72rem;
+    box-sizing: border-box;
+    max-width: 30rem;
     margin-inline: auto;
-    padding: 1.5rem 1rem;
+    padding: clamp(2rem, 8vh, 5rem) 1rem;
 }
 
-/* ── Botones ──────────────────────────────────────────────────────────────── */
+main.session-active {
+    max-width: 64rem;
+    padding-block: clamp(1.25rem, 4vh, 3rem);
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.25rem, 5vw, 1.75rem);
+    overflow-wrap: anywhere;
+}
+
+.panel {
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.panel h2 {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+#login-form label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+#login-form input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 1rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #64748b;
+    border-radius: 0.375rem;
+    color: inherit;
+    font: inherit;
+}
+
+#login-form input[aria-invalid="true"] {
+    border-color: #b91c1c;
+}
+
+.panel button {
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid #16539a;
+    border-radius: 0.375rem;
+    background: #16539a;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+#login-button {
+    width: 100%;
+}
+
+.panel button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.panel .secondary-button {
+    background: #fff;
+    color: #16539a;
+}
+
+#app :focus-visible {
+    outline: 2px solid #16539a;
+    outline-offset: 3px;
+}
+
+.session-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.session-header h2,
+.session-header p,
+.module-panel h3 {
+    margin: 0;
+}
+
+.section-navigation ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.section-navigation a {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #16539a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.section-navigation a[aria-current="page"] {
+    border-color: #16539a;
+    background: #16539a;
+    color: #fff;
+}
+
+.form-error {
+    margin: 0 0 1rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.375rem;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+/* ── Botones utilitarios (workshops) ──────────────────────────────────────── */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -43,11 +168,11 @@ main {
     transition: opacity .15s;
 }
 .btn:hover { opacity: .85; }
-.btn--primary  { background: #4f46e5; color: #fff; }
-.btn--secondary{ background: #e0e7ff; color: #3730a3; }
-.btn--warning  { background: #fef3c7; color: #92400e; }
-.btn--ghost    { background: transparent; color: #6b7280; border: 1px solid #d1d5db; }
-.hidden        { display: none !important; }
+.btn--primary   { background: #4f46e5; color: #fff; }
+.btn--secondary { background: #e0e7ff; color: #3730a3; }
+.btn--warning   { background: #fef3c7; color: #92400e; }
+.btn--ghost     { background: transparent; color: #6b7280; border: 1px solid #d1d5db; }
+.hidden         { display: none !important; }
 
 /* ── Workshops ────────────────────────────────────────────────────────────── */
 .workshops__toolbar {
@@ -57,7 +182,7 @@ main {
     margin-bottom: 1rem;
 }
 
-.workshops__heading { margin: 0; font-size: 1.5rem; }
+.workshops__heading { margin: 0; font-size: 1.25rem; }
 
 .workshops__filters {
     display: flex;
@@ -177,8 +302,8 @@ main {
     color: #6b7280;
 }
 
-/* ── Formularios ──────────────────────────────────────────────────────────── */
-form label {
+/* ── Formularios de workshops ─────────────────────────────────────────────── */
+.workshop-form label {
     display: flex;
     flex-direction: column;
     gap: .25rem;
@@ -187,7 +312,9 @@ form label {
     margin-bottom: .75rem;
 }
 
-form input, form textarea, form select {
+.workshop-form input,
+.workshop-form textarea,
+.workshop-form select {
     padding: .45rem .75rem;
     border: 1px solid #d1d5db;
     border-radius: .375rem;
@@ -195,7 +322,7 @@ form input, form textarea, form select {
     font-family: inherit;
 }
 
-form textarea { resize: vertical; min-height: 5rem; }
+.workshop-form textarea { resize: vertical; min-height: 5rem; }
 
 .form__actions {
     display: flex;
@@ -204,7 +331,7 @@ form textarea { resize: vertical; min-height: 5rem; }
     margin-top: 1rem;
 }
 
-/* ── Mensajes de error ────────────────────────────────────────────────────── */
+/* ── Mensajes de error (workshops) ───────────────────────────────────────── */
 .error-msg {
     color: #dc2626;
     font-size: .875rem;

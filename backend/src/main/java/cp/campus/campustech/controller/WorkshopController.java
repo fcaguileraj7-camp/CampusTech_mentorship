@@ -19,7 +19,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/workshops")
-@Tag(name = "Workshops", description = "Gestión del catálogo de talleres")
+@Tag(name = "Workshops", description = "Workshop catalog management")
 @SecurityRequirement(name = "bearerAuth")
 public class WorkshopController {
 
@@ -31,11 +31,11 @@ public class WorkshopController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    @Operation(summary = "Listar talleres", description = "Retorna el catálogo. Filtros opcionales: status y category.")
+    @Operation(summary = "List workshops", description = "Returns the catalog. Optional filters: status and category.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Lista de talleres"),
-            @ApiResponse(responseCode = "401", description = "No autenticado"),
-            @ApiResponse(responseCode = "403", description = "Sin permisos")
+            @ApiResponse(responseCode = "200", description = "Workshop list"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "403", description = "Insufficient permissions")
     })
     public List<WorkshopResponse> list(
             @RequestParam(required = false) WorkshopStatus status,
@@ -45,11 +45,11 @@ public class WorkshopController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    @Operation(summary = "Detalle de taller")
+    @Operation(summary = "Get workshop by ID")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Taller encontrado"),
-            @ApiResponse(responseCode = "401", description = "No autenticado"),
-            @ApiResponse(responseCode = "404", description = "Taller no encontrado")
+            @ApiResponse(responseCode = "200", description = "Workshop found"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
     public WorkshopResponse getById(@PathVariable Long id) {
         return workshopService.findById(id);
@@ -58,12 +58,12 @@ public class WorkshopController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Crear taller")
+    @Operation(summary = "Create workshop")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Taller creado"),
-            @ApiResponse(responseCode = "400", description = "Datos inválidos"),
-            @ApiResponse(responseCode = "401", description = "No autenticado"),
-            @ApiResponse(responseCode = "403", description = "Solo ADMIN")
+            @ApiResponse(responseCode = "201", description = "Workshop created"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "403", description = "ADMIN only")
     })
     public WorkshopResponse create(@Valid @RequestBody WorkshopRequest request) {
         return workshopService.create(request);
@@ -71,13 +71,13 @@ public class WorkshopController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Editar taller")
+    @Operation(summary = "Update workshop")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Taller actualizado"),
-            @ApiResponse(responseCode = "400", description = "Datos inválidos"),
-            @ApiResponse(responseCode = "401", description = "No autenticado"),
-            @ApiResponse(responseCode = "403", description = "Solo ADMIN"),
-            @ApiResponse(responseCode = "404", description = "Taller no encontrado")
+            @ApiResponse(responseCode = "200", description = "Workshop updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "403", description = "ADMIN only"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
     public WorkshopResponse update(@PathVariable Long id, @Valid @RequestBody WorkshopRequest request) {
         return workshopService.update(id, request);
@@ -85,13 +85,13 @@ public class WorkshopController {
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Cambiar estado del taller")
+    @Operation(summary = "Update workshop status")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Estado actualizado"),
-            @ApiResponse(responseCode = "400", description = "Estado inválido"),
-            @ApiResponse(responseCode = "401", description = "No autenticado"),
-            @ApiResponse(responseCode = "403", description = "Solo ADMIN"),
-            @ApiResponse(responseCode = "404", description = "Taller no encontrado")
+            @ApiResponse(responseCode = "200", description = "Status updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid status value"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "403", description = "ADMIN only"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found")
     })
     public WorkshopResponse updateStatus(@PathVariable Long id,
                                          @Valid @RequestBody WorkshopStatusRequest request) {

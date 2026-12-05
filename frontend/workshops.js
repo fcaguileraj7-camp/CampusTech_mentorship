@@ -1,10 +1,10 @@
 import { apiRequest, ApiError } from "./api.js";
+import { readSession } from "./session.js";
 
 // ── Helpers de sesión ────────────────────────────────────────────────────────
 
 function getSession() {
-    const raw = localStorage.getItem("session");
-    return raw ? JSON.parse(raw) : null;
+    return readSession();
 }
 
 function isAdmin() {
@@ -285,22 +285,24 @@ function showError(msg) {
 
 // ── Inicialización ───────────────────────────────────────────────────────────
 
-export function initWorkshops() {
+export function initWorkshops(containerId = "app") {
     const session = getSession();
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
     if (!session) {
-        document.getElementById("app").innerHTML =
-            `<p>Debes iniciar sesión para ver los talleres.</p>`;
+        container.innerHTML = `<p>Debes iniciar sesión para ver los talleres.</p>`;
         return;
     }
 
-    renderWorkshopsSection();
-    bindEvents();
+    renderWorkshopsSection(container);
+    bindEvents(container);
     loadCatalog();
 }
 
-function renderWorkshopsSection() {
+function renderWorkshopsSection(container) {
     const admin = isAdmin();
-    document.getElementById("app").innerHTML = `
+    container.innerHTML = `
     <section class="workshops">
       <div class="workshops__toolbar">
         <h2 class="workshops__heading">Catálogo de talleres</h2>
@@ -338,7 +340,7 @@ function renderWorkshopsSection() {
       <div class="modal__box">
         <button class="modal__close" data-close="workshop-form-modal">✕</button>
         <h2 id="workshop-form-title">Nuevo taller</h2>
-        <form id="workshop-form" novalidate>
+        <form id="workshop-form" class="workshop-form" novalidate>
           <label>Título<input name="title" type="text" required maxlength="150" /></label>
           <label>Descripción<textarea name="description" required maxlength="2000"></textarea></label>
           <label>Mentor<input name="mentorName" type="text" required maxlength="120" /></label>
@@ -359,7 +361,7 @@ function renderWorkshopsSection() {
       <div class="modal__box">
         <button class="modal__close" data-close="status-modal">✕</button>
         <h2>Cambiar estado</h2>
-        <form id="status-form" novalidate>
+        <form id="status-form" class="workshop-form" novalidate>
           <label>Estado
             <select id="status-select">
               <option value="PROGRAMADO">Programado</option>
@@ -379,26 +381,26 @@ function renderWorkshopsSection() {
   `;
 }
 
-function bindEvents() {
+function bindEvents(container) {
     // Filtros
-    document.getElementById("btn-filter")?.addEventListener("click", loadCatalog);
-    document.getElementById("btn-clear-filters")?.addEventListener("click", () => {
-        document.getElementById("filter-status").value = "";
-        document.getElementById("filter-category").value = "";
+    container.querySelector("#btn-filter")?.addEventListener("click", loadCatalog);
+    container.querySelector("#btn-clear-filters")?.addEventListener("click", () => {
+        container.querySelector("#filter-status").value = "";
+        container.querySelector("#filter-category").value = "";
         loadCatalog();
     });
 
     // Nuevo taller
-    document.getElementById("btn-new-workshop")?.addEventListener("click", () => renderForm());
+    container.querySelector("#btn-new-workshop")?.addEventListener("click", () => renderForm());
 
     // Acciones en tarjetas (delegación)
-    document.getElementById("workshops-list")?.addEventListener("click", handleCardAction);
+    container.querySelector("#workshops-list")?.addEventListener("click", handleCardAction);
 
     // Formulario crear/editar
-    document.getElementById("workshop-form")?.addEventListener("submit", handleFormSubmit);
+    container.querySelector("#workshop-form")?.addEventListener("submit", handleFormSubmit);
 
     // Formulario cambio de estado
-    document.getElementById("status-form")?.addEventListener("submit", handleStatusSubmit);
+    container.querySelector("#status-form")?.addEventListener("submit", handleStatusSubmit);
 
     // Cerrar modales
     document.addEventListener("click", (e) => {

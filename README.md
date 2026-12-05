@@ -53,6 +53,20 @@ El login recibe `email` y `password`. Ejemplo de respuesta para integrar la vist
 
 La creación de usuarios recibe `name`, `email`, `password` y `role`. Devuelve `id`, `name`, `email` y `role`. El módulo de seguridad inicializará el primer administrador al arrancar.
 
+El frontend guarda el token y los datos del usuario en `localStorage` mediante `frontend/session.js`. Para llamar una ruta protegida, importa `readSession()` y pasa `readSession()?.token` a `apiRequest` en la opción `token`. Un `401` para el token de la sesión activa devuelve al usuario al login. Un `403` conserva la sesión y devuelve el mensaje de permisos al módulo que hizo la petición.
+
+### Navegación del frontend
+
+`frontend/navigation.js` muestra las secciones disponibles para el rol de la sesión. El catálogo es la vista inicial. Cada módulo del equipo coloca su contenido dentro del contenedor de su sección en `frontend/index.html`.
+
+| Sección | Roles | Contenedor |
+|---|---|---|
+| Catálogo de talleres | `ADMIN`, `USER` | `#workshops-content` |
+| Mis inscripciones | `USER` | `#enrollments-content` |
+| Gestión de usuarios | `ADMIN` | `#users-content` |
+
+La navegación controla qué opciones se muestran en pantalla. El backend valida el JWT y el permiso de cada petición.
+
 ### Talleres e inscripciones
 
 Para crear o editar un taller se envían `title`, `description`, `mentorName`, `category`, `scheduledAt` y `maxCapacity`. La fecha del taller se representa en hora local de Colombia, por ejemplo `2027-02-18T15:30:00`. Ejemplo de respuesta del catálogo:
@@ -104,7 +118,16 @@ El frontend muestra el `message` del backend. Los códigos acordados son `400` p
 }
 ```
 
-La interfaz de Swagger se habilitará en [Swagger UI](http://localhost:8080/swagger-ui.html) con autorización Bearer. Cada responsable documentará sus controladores y los códigos de respuesta de sus endpoints.
+Abre [Swagger UI](http://localhost:8080/swagger-ui.html) y usa **Authorize** con el JWT obtenido en el login. OpenAPI aplica el esquema `bearerAuth` por defecto. En el método de `POST /api/auth/login`, agrega `@SecurityRequirements` sin argumentos para documentar que esa operación es pública. Cada responsable documentará sus controladores y los códigos de respuesta de sus endpoints.
+
+Para conservar el formato común de errores en la cadena de seguridad, conecta `AuthenticationEntryPoint` y `AccessDeniedHandler` al `HandlerExceptionResolver` de MVC. Inyecta el bean con `@Qualifier("handlerExceptionResolver")` y llama a `exceptionResolver.resolveException(request, response, null, exception)`. El manejador global devuelve `401` para `AuthenticationException` y `403` para `AccessDeniedException`. Si el login lanza `BadCredentialsException`, el manejador también devuelve `401` con el mensaje de credenciales incorrectas.
+
+## Convención de idioma
+
+- **Código y API en inglés.** Usa nombres en inglés para paquetes, clases, métodos, variables, comentarios del código, rutas y claves JSON. Por ejemplo, `WorkshopController`, `findAvailableSpots`, `maxCapacity` y `/api/workshops`.
+- **Swagger en inglés.** Redacta en inglés los nombres de las etiquetas y los resúmenes y descripciones de operaciones y respuestas. Por ejemplo, `Workshops`, `List workshops` y `Workshop not found`.
+- **Textos para el usuario en español.** Escribe en español los títulos, etiquetas, botones, formularios, validaciones, confirmaciones y mensajes de error que se muestran en la aplicación. También va en español el valor del campo `message` que el frontend muestra al usuario.
+- **Estados del taller según el enunciado.** Usa `PROGRAMADO`, `EN_CURSO`, `FINALIZADO` y `CANCELADO` como valores del contrato de la API.
 
 ## Equipo y ramas propuestas
 
