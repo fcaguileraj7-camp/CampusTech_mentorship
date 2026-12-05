@@ -150,7 +150,6 @@ async function changeEnrollment(workshopId, action, button) {
 // Avisa al catálogo para que vuelva a pedir los talleres y muestre los cupos al día.
 function refreshCatalog() {
     window.dispatchEvent(new CustomEvent(ENROLLMENT_CHANGED_EVENT));
-    document.getElementById("btn-filter")?.click();
 }
 
 // ── Listado de asistentes (ADMIN) ───────────────────────────────────────────
