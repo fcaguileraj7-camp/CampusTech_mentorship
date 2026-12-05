@@ -3,17 +3,24 @@ import { SESSION_EXPIRED_EVENT } from "./api.js";
 
 let mounted = false;
 
+function mountOrRefresh() {
+    if (!mounted) {
+        mounted = true;
+        initWorkshops("workshops-content");
+    } else {
+        refreshWorkshops();
+    }
+}
+
 const workshopsPanel = document.getElementById("workshops");
 if (workshopsPanel) {
     new MutationObserver(() => {
-        if (workshopsPanel.hidden) return;
-        if (!mounted) {
-            mounted = true;
-            initWorkshops("workshops-content");
-        } else {
-            refreshWorkshops();
-        }
+        if (!workshopsPanel.hidden) mountOrRefresh();
     }).observe(workshopsPanel, { attributes: true, attributeFilter: ["hidden"] });
+
+    // Al recargar la página con sesión activa el panel ya puede estar visible
+    // antes de que el observer se registre: ejecutar de inmediato en ese caso.
+    if (!workshopsPanel.hidden) mountOrRefresh();
 }
 
 // Resetear cuando el usuario cierra sesión (botón logout o token expirado).

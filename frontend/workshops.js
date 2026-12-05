@@ -81,7 +81,7 @@ function renderCard(w) {
     const noSpots = w.availableSpots <= 0;
     const spotsText = noSpots ? "<strong>Sin cupos</strong>" : esc(w.availableSpots);
     return `
-    <article class="workshop-card" data-id="${w.id}">
+    <article class="workshop-card" data-id="${w.id}" data-available-spots="${w.availableSpots}">
       <header class="workshop-card__header">
         <h3 class="workshop-card__title">${esc(w.title)}</h3>
         <span class="workshop-card__status workshop-card__status--${esc(w.status.toLowerCase())}">${esc(statusLabel(w.status))}</span>

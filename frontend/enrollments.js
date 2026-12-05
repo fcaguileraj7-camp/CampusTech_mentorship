@@ -179,12 +179,15 @@ function decorateCards() {
         const workshopId = card.dataset.id;
         const enrolled = myEnrollments.some((enrollment) => String(enrollment.workshop.id) === workshopId);
         const scheduled = card.querySelector(".workshop-card__status--programado") !== null;
+        const hasSpots = Number(card.dataset.availableSpots) > 0;
         const buttons = [];
 
         if (role === "USER" && scheduled) {
-            buttons.push(enrolled
-                ? `<button type="button" class="secondary-button" data-enrollment-action="cancel" data-workshop-id="${workshopId}">Cancelar inscripción</button>`
-                : `<button type="button" data-enrollment-action="enroll" data-workshop-id="${workshopId}">Inscribirme</button>`);
+            if (enrolled) {
+                buttons.push(`<button type="button" class="secondary-button" data-enrollment-action="cancel" data-workshop-id="${workshopId}">Cancelar inscripción</button>`);
+            } else if (hasSpots) {
+                buttons.push(`<button type="button" data-enrollment-action="enroll" data-workshop-id="${workshopId}">Inscribirme</button>`);
+            }
         }
         if (role === "ADMIN") {
             buttons.push(`<button type="button" class="secondary-button" data-enrollment-action="attendees" data-workshop-id="${workshopId}">Ver asistentes</button>`);
