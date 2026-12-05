@@ -4,49 +4,24 @@ import cp.campus.campustech.dto.WorkshopRequest;
 import cp.campus.campustech.dto.WorkshopResponse;
 import cp.campus.campustech.model.Workshop;
 import cp.campus.campustech.model.WorkshopStatus;
+import cp.campus.campustech.repository.EnrollmentRepository;
 import cp.campus.campustech.repository.WorkshopRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.function.Function;
 
 @Service
 public class WorkshopService {
 
     private final WorkshopRepository workshopRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
-    /**
-     * INTEGRACIÓN CON JUAN PABLO (módulo de inscripciones):
-     * Este Function recibe el workshopId y devuelve los cupos disponibles.
-     * Juan Pablo debe reemplazar esta implementación registrando un bean
-     * que inyecte EnrollmentRepository y calcule:
-     *   maxCapacity - countByWorkshopId(workshopId)
-     *
-     * Mientras el módulo de inscripciones no esté integrado, se devuelve
-     * maxCapacity como valor provisional (0 inscripciones).
-     */
-    private final Function<Long, Integer> availableSpotsProvider;
-
-    public WorkshopService(WorkshopRepository workshopRepository) {
-        this.workshopRepository = workshopRepository;
-        // Proveedor provisional: sin inscripciones aún → cupos = maxCapacity
-        this.availableSpotsProvider = id ->
-                workshopRepository.findById(id)
-                        .map(Workshop::getMaxCapacity)
-                        .orElse(0);
-    }
-
-    /**
-     * Constructor alternativo para que Juan Pablo inyecte su proveedor real.
-     * Ejemplo de uso en su módulo:
-     *   new WorkshopService(workshopRepository, id -> maxCapacity - enrollmentRepo.countByWorkshopId(id))
-     */
     public WorkshopService(WorkshopRepository workshopRepository,
-                           Function<Long, Integer> availableSpotsProvider) {
+                           EnrollmentRepository enrollmentRepository) {
         this.workshopRepository = workshopRepository;
-        this.availableSpotsProvider = availableSpotsProvider;
+        this.enrollmentRepository = enrollmentRepository;
     }
 
     public List<WorkshopResponse> findAll(WorkshopStatus status, String category) {
@@ -108,10 +83,11 @@ public class WorkshopService {
     }
 
     private WorkshopResponse toResponse(Workshop w) {
-        int spots = availableSpotsProvider.apply(w.getId());
+        int enrolled = (int) enrollmentRepository.countByWorkshopId(w.getId());
+        int available = Math.max(0, w.getMaxCapacity() - enrolled);
         return new WorkshopResponse(
                 w.getId(), w.getTitle(), w.getDescription(), w.getMentorName(),
-                w.getCategory(), w.getScheduledAt(), w.getMaxCapacity(), spots, w.getStatus()
+                w.getCategory(), w.getScheduledAt(), w.getMaxCapacity(), available, w.getStatus()
         );
     }
 }

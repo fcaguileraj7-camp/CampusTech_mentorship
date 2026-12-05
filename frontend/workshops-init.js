@@ -1,15 +1,24 @@
-import { initWorkshops } from "./workshops.js";
+import { initWorkshops, refreshWorkshops } from "./workshops.js";
 
-// Observa cuándo el panel #workshops pasa de hidden a visible
-// y monta el catálogo la primera vez que se muestra.
 let mounted = false;
 
 const workshopsPanel = document.getElementById("workshops");
 if (workshopsPanel) {
     new MutationObserver(() => {
-        if (!workshopsPanel.hidden && !mounted) {
+        if (workshopsPanel.hidden) return;
+        if (!mounted) {
             mounted = true;
             initWorkshops("workshops-content");
+        } else {
+            refreshWorkshops();
         }
     }).observe(workshopsPanel, { attributes: true, attributeFilter: ["hidden"] });
 }
+
+// Al cerrar sesión (o cambiar de cuenta) el panel se oculta y la sesión se borra.
+// Reseteamos mounted para que la próxima sesión vuelva a montar el catálogo limpio.
+window.addEventListener("storage", (event) => {
+    if (event.key === "campustech.session" && !event.newValue) {
+        mounted = false;
+    }
+});
