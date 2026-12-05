@@ -1,5 +1,8 @@
 const SESSION_STORAGE_KEY = "campustech.session";
 
+// Se emite al iniciar, restaurar o cerrar la sesión. detail: la sesión activa o null.
+export const SESSION_CHANGED_EVENT = "campustech:session-changed";
+
 function isValidSession(session) {
     return typeof session?.token === "string" && session.token.trim() !== ""
         && typeof session.name === "string" && session.name.trim() !== ""

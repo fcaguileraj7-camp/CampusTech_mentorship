@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from "./api.js";
-import { readSession } from "./session.js";
+import { readSession, SESSION_CHANGED_EVENT } from "./session.js";
 
 export const ENROLLMENT_CHANGED_EVENT = "campustech:enrollment-changed";
 
@@ -14,6 +14,8 @@ const enrollmentsContent = document.getElementById("enrollments-content");
 const workshopsContent = document.getElementById("workshops-content");
 
 let myEnrollments = [];
+// Cupos y estado de cada taller, tal como los devuelve la API (id -> { availableSpots, status }).
+let workshopsById = new Map();
 let feedbackTimer;
 
 function escapeHtml(value) {
@@ -86,17 +88,41 @@ function renderMyEnrollments() {
 }
 
 export async function loadMyEnrollments() {
-    if (readSession()?.role !== "USER") {
-        myEnrollments = [];
+    const session = readSession();
+    if (session === null) {
+        resetState();
         return;
     }
     try {
-        myEnrollments = await request("/api/enrollments/my");
+        const [workshops, enrollments] = await Promise.all([
+            request("/api/workshops"),
+            session.role === "USER" ? request("/api/enrollments/my") : [],
+        ]);
+        // Si la sesión cambió mientras se pedían los datos, esta respuesta ya no sirve.
+        if (readSession()?.token !== session.token) {
+            return;
+        }
+        workshopsById = new Map(workshops.map((workshop) => [String(workshop.id), workshop]));
+        myEnrollments = enrollments;
     } catch (error) {
         showFeedback(errorMessage(error), true);
         return;
     }
     renderMyEnrollments();
+    decorateCards();
+}
+
+function resetState() {
+    myEnrollments = [];
+    workshopsById = new Map();
+    if (enrollmentsContent) {
+        enrollmentsContent.innerHTML = "";
+    }
+    const feedback = document.getElementById("enrollment-feedback");
+    if (feedback) {
+        feedback.hidden = true;
+    }
+    document.getElementById("attendees-dialog")?.close();
     decorateCards();
 }
 
@@ -177,14 +203,19 @@ function decorateCards() {
         actions.querySelectorAll("[data-enrollment-action]").forEach((button) => button.remove());
 
         const workshopId = card.dataset.id;
+        const workshop = workshopsById.get(workshopId);
         const enrolled = myEnrollments.some((enrollment) => String(enrollment.workshop.id) === workshopId);
-        const scheduled = card.querySelector(".workshop-card__status--programado") !== null;
+        const scheduled = workshop?.status === "PROGRAMADO";
         const buttons = [];
 
         if (role === "USER" && scheduled) {
-            buttons.push(enrolled
-                ? `<button type="button" class="secondary-button" data-enrollment-action="cancel" data-workshop-id="${workshopId}">Cancelar inscripción</button>`
-                : `<button type="button" data-enrollment-action="enroll" data-workshop-id="${workshopId}">Inscribirme</button>`);
+            if (enrolled) {
+                buttons.push(`<button type="button" class="secondary-button" data-enrollment-action="cancel" data-workshop-id="${workshopId}">Cancelar inscripción</button>`);
+            } else if (workshop.availableSpots > 0) {
+                buttons.push(`<button type="button" data-enrollment-action="enroll" data-workshop-id="${workshopId}">Inscribirme</button>`);
+            } else {
+                buttons.push(`<button type="button" disabled data-enrollment-action="full">Sin cupos</button>`);
+            }
         }
         if (role === "ADMIN") {
             buttons.push(`<button type="button" class="secondary-button" data-enrollment-action="attendees" data-workshop-id="${workshopId}">Ver asistentes</button>`);
@@ -199,6 +230,9 @@ document.addEventListener("click", (event) => {
         return;
     }
     const { enrollmentAction: action, workshopId } = button.dataset;
+    if (action === "full") {
+        return;
+    }
     if (action === "close-attendees") {
         document.getElementById("attendees-dialog")?.close();
     } else if (action === "attendees") {
@@ -227,4 +261,7 @@ window.addEventListener("hashchange", () => {
     }
 });
 
+// Al iniciar, restaurar o cerrar sesión (también al cambiar de cuenta en la misma pestaña) se cargan de nuevo los datos.
+window.addEventListener(SESSION_CHANGED_EVENT, loadMyEnrollments);
+// app.js ya restauró la sesión antes de que este módulo escuchara el evento.
 loadMyEnrollments();

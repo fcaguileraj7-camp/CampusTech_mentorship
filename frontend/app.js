@@ -1,6 +1,6 @@
 import { ApiError, apiRequest, SESSION_EXPIRED_EVENT } from "./api.js";
 import { renderNavigation } from "./navigation.js";
-import { clearSession, readSession, saveSession } from "./session.js";
+import { clearSession, readSession, saveSession, SESSION_CHANGED_EVENT } from "./session.js";
 import { renderUsersPanel } from "./users.js";
 
 const roleLabels = { ADMIN: "Administrador", USER: "Participante" };
@@ -25,6 +25,7 @@ function renderSession(session) {
     sessionRole.textContent = session ? roleLabels[session.role] : "";
     renderNavigation(session?.role);
     renderUsersPanel(session);
+    window.dispatchEvent(new CustomEvent(SESSION_CHANGED_EVENT, { detail: session }));
 }
 
 function showLoginError(message) {
