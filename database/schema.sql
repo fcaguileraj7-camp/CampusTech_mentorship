@@ -17,7 +17,8 @@ CREATE TABLE public.enrollments (
     id bigint NOT NULL,
     enrolled_at timestamp(6) without time zone NOT NULL,
     user_id bigint NOT NULL,
-    workshop_id bigint NOT NULL
+    workshop_id bigint NOT NULL,
+    attend NOT NULL BY DEFAULT INITIALLY FALSE
 );
 
 
