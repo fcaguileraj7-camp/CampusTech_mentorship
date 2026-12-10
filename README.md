@@ -168,3 +168,6 @@ Explica la relación entre `Enrollment`, `User` y `Workshop` y el bloqueo transa
 ### Fabian Camilo
 
 Muestra **Authorize** en Swagger y el cuerpo común de errores. En el navegador, recarga con sesión activa, cambia de cuenta en la misma pestaña y comprueba que «Mis inscripciones» muestra solo los datos de la cuenta activa. Explica cómo `api.js` y `session.js` manejan el JWT y cómo se conectan las vistas por rol. [PR de login](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/3) · [PR de navegación](https://github.com/fcaguileraj7-camp/CampusTech_mentorship/pull/5)
+
+<img width="1560" height="1024" alt="Captura desde 2026-12-10 15-28-49" src="https://github.com/user-attachments/assets/ffd01d48-904b-4e94-9efe-ea7a17d9baad" />
+
